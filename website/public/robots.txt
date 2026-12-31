@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://whitemo0623.github.io/LinkMath/sitemap.xml

@@ -1,0 +1,41 @@
+---
+import {base,pathFor,repo} from '../config/site';
+const {en}=Astro.props;
+const t=(a:string,b:string)=>en?b:a;
+const example=t('给定输入矩阵 ','Given ')+'$X \\in \\mathbb{R}^{N \\times D}$'+t('，计算',' we compute')+'\n\\[Q=XW_Q,\\quad K=XW_K,\\quad V=XW_V\\]\n'+t('注意力权重为','Attention weights are')+'\n$$P=\\mathrm{softmax}\\left(\\frac{QK^{\\mathrm T}}{\\sqrt{d_k}}\\right)$$';
+---
+<div class="guide wrap block">
+<aside>{[['setup',t('安装与升级','Install & update')],['batch',t('选区互转','Convert a selection')],['edit',t('编辑与插入','Edit & insert')],['issues',t('排查与卸载','Help & removal')]].map(([hash,label],i)=><a href={'#'+hash}><small>0{i+1}</small>{label}</a>)}</aside>
+<article>
+<span class="label">LinkMath　/　{t('指南','Guide')}</span>
+<h1>{t('开始使用。','Get started.')}</h1>
+<h2 id="setup">{t('安装与升级','Install & update')}</h2>
+<p>{t('需要搭载 Apple 芯片的 Mac、macOS 13 或更高版本，以及支持 JS 加载项的桌面版 WPS 文字。先启动一次 WPS。','Use an Apple Silicon Mac with macOS 13+ and desktop WPS Writer with JS add-ins. Open WPS once first.')}</p>
+<ol>
+<li><a href={pathFor(en,'download')}>{t('下载并校验安装包','Download and verify the ZIP')}</a>{t('，解压后把 LinkMath.app 拖入「应用程序」。',' and move the unzipped LinkMath.app into Applications.')}</li>
+<li>{t('打开 LinkMath，点「安装或更新 WPS 加载项」。如果弹出目录选择框，确认是已定位的 WPS 加载项目录，再点「选择此文件夹」。','Launch LinkMath and choose 安装或更新 WPS 加载项. If prompted, confirm the indicated WPS add-ins folder.')}</li>
+<li>{t('保存所有文档，按 ⌘ Q 退出 WPS。重新打开一份 .docx 副本，核对加载项名称和地址后再信任。','Save your work and quit WPS with ⌘ Q. Reopen a DOCX copy. Check the add-in name and address before trusting it.')}</li>
+</ol>
+<pre>LaTeXToMathTypeSelection{'\n'}http://127.0.0.1:49265/</pre>
+<p>{t('升级或移动应用后也要重新执行安装步骤。旧版用户请先确认新版可用，再移除旧应用。','Repeat setup after moving or updating the app. Keep the older app until the new version works.')}</p>
+<h2 id="batch">{t('整段选中，一次转换','Convert a whole paragraph')}</h2>
+<p>{t('请 AI 以纯文本或代码块返回带定界符的 LaTeX。将下面的例子粘贴到 WPS，选中整段，点击 LinkMath → LaTeX ⇄ MathType。','Ask your AI tool for raw, delimited LaTeX. Paste the following example in WPS, select the paragraph and click LinkMath → LaTeX ⇄ MathType.')}</p>
+<pre>{example}</pre>
+<p>{t('行内支持 $…$ 和 \\(…\\)，独立公式支持 $$…$$ 和 \\[…\\]。同一公式请放在同一段落内。','Use $…$ or \\(…\\) inline, and $$…$$ or \\[…\\] for display math. Keep each expression within one paragraph.')}</p>
+<p><strong>{t('混合选区会同时互换两种格式。','Mixed selections swap both formats.')}</strong> {t('全选时，已有的 MathType 对象也会还原成源码。只想转换新粘贴的内容时，请仅选中该部分。','Select just the newly pasted text if you want to leave existing equations alone.')}</p>
+<p>{t('需要保留原件？在 LinkMath.app 点「从文件转换 LaTeX → MathType」，选择文档，在原文件旁查看以 _MathType7.docx 结尾的副本。','For a separate copy, use 从文件转换 LaTeX → MathType in the app and look for the _MathType7.docx suffix.')}</p>
+<h2 id="edit">{t('在光标处新建，双击修改','Insert or double-click')}</h2>
+<p>{t('在正文或表格中放置光标，点「插入公式」。选中表达式再点根式，可把它放进根号。未选中时会插入空模板。双击支持的 MathType 公式可以原位编辑。','Set the cursor in text or a table and click 插入公式. A radical wraps selected content or inserts an empty template. Double-click a supported MathType object to edit it in place.')}</p>
+<img class="shot" src={base+'runtime/editor.png'} width="1840" height="1320" loading="lazy" alt={t('公式编辑窗口','Equation editor')}/>
+<p>{t('在源码框输入公式时省略外层定界符。可切换行内或独立样式，选择 6–72 pt 字号。','Omit outer delimiters in the source pane. Choose inline or display style and a size from 6 to 72 pt.')}</p>
+<dl>{[['Tab',t('下一空位','Next slot')],['⌘ + '+t('回车','Return'),t('插入或保存','Insert or save')],['Esc',t('取消本次修改','Cancel edits')]].map(([k,s])=><div><dt><kbd>{k}</kbd></dt><dd>{s}</dd></div>)}</dl>
+<h2 id="issues">{t('常见问题','Troubleshooting')}</h2>
+{[
+[t('提示无法验证开发者？','Developer not verified?'),t('发行包为 ad hoc 签名，未获 Apple 公证。仅在确认来源和校验值后，参阅 Apple 关于单个应用的说明。','The app is ad hoc signed, without Apple notarization. Verify the source and checksum before following Apple’s per-app guidance.')],
+[t('没有 LinkMath 标签？','Missing tab?'),t('检查 WPS 的 JS 加载项策略，从「应用程序」重新安装加载项，再完全退出并重开 WPS。部分 WPS 版本会显示 JS 调试器，日常操作无需点击。','Check WPS add-in policy. Reinstall from Applications, quit and reopen WPS. You can ignore a JS debugger command shown in some builds.')],
+[t('为什么有些公式无法转换？','Why was an expression skipped?'),t('请检查修订、文档保护和定界符。图片、跨段公式、旧版 MTEF 和自定义宏可能不受支持。往返后源码或样式可能变化。','Check tracked changes, document protection and delimiters. Images, legacy MTEF, custom macros and cross-paragraph expressions may be unsupported. Source and style may change on round trip.')],
+[t('能在 Windows 上编辑吗？','Can I edit the result on Windows?'),t('生成的对象为 Equation.DSMT4，包含 MTEF v5。请用目标设备的 Word 和 MathType 验证。','Objects use Equation.DSMT4 with MTEF v5. Test in your target Word and MathType installation before submission.')],
+[t('怎样卸载？','How do I uninstall?'),t('打开 LinkMath，选择「卸载 WPS 加载项」，重启 WPS，再移除应用。','Click 卸载 WPS 加载项 in LinkMath, restart WPS and then remove the app.')]
+].map(([q,a],i)=><details><summary>{q}</summary><p>{a} {i===0&&<a href="https://support.apple.com/102445">Apple ↗</a>}</p></details>)}
+<a class="arrow" href={repo+'/issues/new/choose'}>{t('仍有问题？在 GitHub 反馈','Get help on GitHub')} ↗</a>
+</article></div>

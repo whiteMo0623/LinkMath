@@ -1,0 +1,62 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Home from '../components/Home.astro';
+import Guide from '../components/Guide.astro';
+import {pages,base,pathFor,repo,release,zip,latest} from '../config/site';
+import {sponsors} from '../config/sponsors';
+export function getStaticPaths(){
+ return [false,true].flatMap(en=>pages.map(page=>({params:{path:((en?'en/':'')+page).replace(/\/$/,'')||undefined},props:{en,page}})));
+}
+const {en,page}=Astro.props;
+const t=(a:string,b:string)=>en?b:a;
+const url=(x='')=>pathFor(en,x);
+const title=({guide:t('使用指南','Guide'),sponsor:t('支持开发','Support'),download:t('下载','Download'),changelog:t('更新日志','Changelog'),privacy:t('隐私说明','Privacy')} as Record<string,string>)[page]||'';
+---
+<Layout {en} {page} {title}>
+{page===''&&<Home {en}/>}
+{page==='guide'&&<Guide {en}/>}
+{page==='download'&&<article class="wrap narrow">
+  <div class="center"><img src={base+'runtime/icon.svg'} alt="" width="100" height="100"/>
+  <h1>{t('下载 LinkMath','Get LinkMath')}</h1>
+  <p>{t('仅适用于搭载 Apple 芯片的 Mac。','For Apple Silicon Macs only.')} macOS 13+ · WPS Office</p>
+  <div class="actions"><a class="btn" href={zip}><Icon name="download"/>{t('下载 arm64 安装包','Download arm64 ZIP')}</a><a class="playlink" href={url('guide')}>{t('安装指南','Install guide')}<Icon name="right" size={17}/></a></div>
+  <p class="caption">{release.tag}{release.date&&'　·　'+release.date}{release.bytes>0&&'　·　'+(release.bytes/1048576).toFixed(1)+' MiB'}</p></div>
+  <h2>{t('我的 Mac 适用吗？','Is my Mac compatible?')}</h2>
+  <p>{t('在苹果菜单中选择「关于本机」。如果「芯片」一栏显示 Apple M 系列，即可使用。此版本不提供 Intel 安装包。','Open Apple menu → About This Mac. Look for an Apple M-series chip. No Intel package is offered for this version.')}</p>
+  <h2>{t('安装前校验','Verify before installing')}</h2>
+  <p>{t('下载','Download the ')}<a href={zip+'.sha256'}>{t('校验文件','checksum file')}</a>{t('，将其和 ZIP 放在同一目录。在终端进入该目录后运行以下命令，确认结果为 OK。',' next to the ZIP. In Terminal, run the following in that folder and check for OK.')}</p>
+  <pre>shasum -a 256 -c {release.file}.sha256</pre>
+  {release.sha&&<p class="hash">SHA-256　{release.sha}</p>}
+  <p>{t('应用采用 ad hoc 签名，尚未通过 Apple 公证。请核对来源与校验值后，按安装指南操作。','Ad hoc signed and not Apple-notarized. Verify the source and checksum and follow the guide.')}</p>
+  <a href={latest}>{t('发行说明','Release notes')} ↗</a>　<a href={repo+'/releases'}>{t('历史版本','All releases')} ↗</a>
+</article>}
+{page==='sponsor'&&<article class="wrap narrow sponsor center">
+  <div class="love"><Icon name="heart" size={36}/></div>
+  <h1>{t('支持 LinkMath','Support LinkMath')}</h1>
+  <p>{t('如果 LinkMath 帮你省下了排版时间，欢迎请开发者喝杯咖啡。','If LinkMath saved you time, you can buy the developer a coffee.')}<br/>{t('你的支持会用于适配 WPS 更新、测试更多公式和维护开源项目。','Your support helps test equations and maintain WPS compatibility.')}</p>
+  <div class="methods">{sponsors.map(s=><section>
+    <h2>{en?s.en:s.zh}</h2>
+    <a href={base+s.image} title={t('打开原图','Open full size')}><img src={base+s.image} width="300" height="450" alt={(en?s.en:s.zh)+t('个人收款码，点击放大',' payment code. Click to enlarge')}/></a>
+    <a class="arrow" href={base+s.image} download>{t('保存收款码','Save QR image')}<Icon name="download" size={15}/></a>
+  </section>)}</div>
+  <p>{t('用微信或支付宝扫码，核对收款人后自行填写金额。点击图片可放大。','Scan in WeChat Pay or Alipay, verify the recipient and choose your amount in the app. Click to enlarge.')}</p>
+  <p class="caption">{t('仅限自愿支持。全部核心功能免费开放，本站不处理或记录付款。','Entirely optional. All core features are free. This site does not process or record payments.')}</p>
+</article>}
+{page==='changelog'&&<article class="wrap narrow">
+  <span class="label">LinkMath</span><h1>{title}</h1>
+  {[
+    ['2.0.0','2026-12-31',t('双击公式，原位编辑','Edit equations in place'),t('正式更名为 LinkMath。新增双击编辑、从光标处插入、可视化与 LaTeX 源码同步。合并批量转换命令，优化模板加载，修正符号还原与文字基线。此版仅发布 Apple Silicon 安装包。','Now called LinkMath. Insert at the cursor, edit visually or in LaTeX and switch formats with one command. Faster templates and improved symbol and baseline handling. Apple Silicon only.')],
+    ['1.2.1','2026-12-10',t('花体字母修复','Calligraphic capitals'),t('修复花体大写字母在批量转换和反向解析时的兼容性。','Preserve calligraphic capitals through batch conversion and decoding.')],
+    ['1.2.0','2026-11-17',t('选区双向转换','Two-way conversion'),t('支持在 WPS 中转换行内和独立公式，也可以选择多个文档生成副本。','Convert inline and display equations in WPS or create separate copies of multiple documents.')]
+  ].map(([v,date,name,body])=><section class="entry"><small>v{v}　·　{date}</small><h2>{name}</h2><p>{body}</p><a href={repo+'/releases/tag/v'+v}>{t('发行说明和下载','Release notes & downloads')} ↗</a></section>)}
+  <a class="arrow" href={repo+'/releases'}>{t('在 GitHub 查看全部版本','All releases on GitHub')} ↗</a>
+</article>}
+{page==='privacy'&&<article class="wrap narrow"><span class="label">LinkMath</span><h1>{title}</h1>
+  <h2>{t('桌面插件','Desktop app')}</h2>
+  <p>{t('WPS 加载项将选区文字和公式数据交给本机 127.0.0.1:49265 服务进行转换。桌面端使用临时预览文件，每次请求后清空公式缓存。文件转换会生成副本，遇到失败项时可能在文档旁写入报告。WPS 云同步由你自己的 WPS 设置决定。','The add-in passes selected text and equations to 127.0.0.1:49265 on your Mac. Temporary previews are local and the equation cache clears after each request. File conversion creates a copy and can write a report next to the document. WPS cloud sync is controlled separately.')}</p>
+  <h2>{t('官网与赞助','Website and support')}</h2>
+  <p>{t('在线体验在浏览器内处理公式，不读取本机 WPS 文档。主题偏好保存在浏览器中，复制操作会写入剪贴板。网站没有接入广告和分析脚本。GitHub 托管网页及发行文件，下载、外链和扫码付款由对应平台按各自政策处理。','The playground processes input in your browser without connecting to WPS. Theme settings use local storage and copy uses the clipboard. No project analytics or ads. GitHub hosts the pages and downloads. External links and QR payments are subject to their providers’ policies.')}</p>
+  <a href={repo+'/blob/main/PRIVACY.md'}>{t('完整说明','Full policy')} ↗</a>
+</article>}
+</Layout>

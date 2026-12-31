@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+export const release = JSON.parse(fs.readFileSync('public/runtime/release.json','utf8'));
+export const repo='https://github.com/whiteMo0623/LinkMath';
+export const base='/LinkMath/';
+export const origin='https://whitemo0623.github.io';
+export const pages=['','guide','download','changelog','sponsor','privacy'];
+export const pathFor=(en:boolean,p='')=>base+(en?'en/':'')+(p?p+'/':'');
+export const latest=repo+'/releases/tag/'+release.tag;
+export const zip=repo+'/releases/download/'+release.tag+'/'+release.file;
+export const film4k=repo+'/releases/download/v2.0.0/LinkMath-4K60.mp4';

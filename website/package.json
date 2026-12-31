@@ -1,0 +1,16 @@
+{
+  "name": "linkmath-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node scripts/check.mjs",
+    "prebuild": "node scripts/prepare.mjs",
+    "predev": "node scripts/prepare.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.5"
+  }
+}
