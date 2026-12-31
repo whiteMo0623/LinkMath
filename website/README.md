@@ -4,4 +4,4 @@ Astro 静态站，默认简体中文，英文版在 /LinkMath/en/。本地预览
 
 正式部署使用 GitHub Actions 和 Pages。设置 LINKMATH_PUBLISH=true 后，准备脚本使用已登录的 GitHub CLI 读取最新正式版，校验 ZIP 摘要和发布片摘要。影片通过 GitHub Release 单独分发。开发环境如果未下载影片，会显示静态演示。
 
-维护说明见 [发布手册](../docs/MAINTAINING.md)。分叉部署前请替换站点地址、仓库地址并移除原收款码、赞助配置与 FUNDING.yml。二维码和品牌素材不属于软件 MIT 授权范围。
+维护说明见 [发布手册](../docs/MAINTAINING.md)。分叉部署前请替换站点地址、仓库地址并移除原收款码、打赏配置与 FUNDING.yml。二维码和品牌素材不属于软件 MIT 授权范围。

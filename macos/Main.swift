@@ -54,7 +54,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let destinations = [
             ("官方网站", "https://whitemo0623.github.io/LinkMath/"),
             ("GitHub", "https://github.com/whiteMo0623/LinkMath"),
-            ("支持开发", "https://whitemo0623.github.io/LinkMath/sponsor/"),
+            ("打赏开发者", "https://whitemo0623.github.io/LinkMath/sponsor/"),
         ]
         let links = NSStackView(views: destinations.map { title, url in
             NSTextField(labelWithAttributedString: NSAttributedString(

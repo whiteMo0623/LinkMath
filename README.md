@@ -1,7 +1,7 @@
 <p align="center"><img src="macos/AppIcon.svg" width="108" alt="LinkMath"></p>
 <h1 align="center">LinkMath</h1>
 <p align="center">让公式，回归简单。</p>
-<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a>　/　<a href="https://whitemo0623.github.io/LinkMath/">官网</a> · <a href="https://github.com/whiteMo0623/LinkMath/releases/latest">下载</a> · <a href="https://whitemo0623.github.io/LinkMath/guide/">使用指南</a> · <a href="https://whitemo0623.github.io/LinkMath/sponsor/">支持开发</a></p>
+<p align="center"><b>简体中文</b> · <a href="README.en.md">English</a>　/　<a href="https://whitemo0623.github.io/LinkMath/">官网</a> · <a href="https://github.com/whiteMo0623/LinkMath/releases/latest">下载</a> · <a href="https://whitemo0623.github.io/LinkMath/guide/">使用指南</a></p>
 
 <p align="center">
 <img alt="正式版本" src="https://img.shields.io/github/v/release/whiteMo0623/LinkMath">
@@ -10,6 +10,11 @@
 <img alt="macOS 13 or newer, Apple Silicon" src="https://img.shields.io/badge/macOS_13%2B-Apple_Silicon-black">
 <img alt="构建" src="https://github.com/whiteMo0623/LinkMath/actions/workflows/build.yml/badge.svg">
 <img alt="Stars" src="https://img.shields.io/github/stars/whiteMo0623/LinkMath">
+</p>
+
+<p align="center">
+  <a href="https://whitemo0623.github.io/LinkMath/sponsor/"><img src="assets/branding/tip-zh.svg" alt="打赏开发者" width="147" height="38"></a><br>
+  <sub>如果 LinkMath 帮你省下了排版时间，欢迎请我喝杯咖啡。微信支付 · 支付宝</sub>
 </p>
 
 [![批量转换演示](assets/demos/convert.gif)](https://whitemo0623.github.io/LinkMath/#film)
@@ -65,6 +70,10 @@ ZIP 内含 Python、Node.js 及转换依赖。安装和转换均可离线进行�
 
 [从源码构建](docs/MAINTAINING.md) · [参与贡献](CONTRIBUTING.md) · [提交反馈](https://github.com/whiteMo0623/LinkMath/issues/new/choose) · [隐私说明](PRIVACY.md) · [安全报告](SECURITY.md)
 
-后续优先扩充数学结构往返测试，并验证更多 WPS 版本。欢迎通过[微信或支付宝自愿支持开发](https://whitemo0623.github.io/LinkMath/sponsor/)。不赞助也能使用全部核心功能。
+## [打赏开发者](https://whitemo0623.github.io/LinkMath/sponsor/)
+
+你的打赏会用于适配 WPS 更新和测试更多公式。所有功能免费，打赏完全自愿。[微信支付或支付宝扫码 →](https://whitemo0623.github.io/LinkMath/sponsor/)
+
+## 许可与致谢
 
 源码使用 [MIT 许可证](LICENSE)。感谢 MathLive、MathJax、KaTeX 与 docx-equation。详见[第三方声明](THIRD_PARTY_NOTICES.md)。本项目独立开发，与金山办公、WIRIS 和 Apple 无隶属关系。
