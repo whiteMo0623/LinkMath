@@ -22,7 +22,7 @@
 
 ### 已知限制
 
-安装包采用 ad hoc 签名，未经 Apple 公证。请参阅[安装说明](https://github.com/whiteMo0623/LinkMath/blob/main/README.zh-CN.md)。旧 MTEF、特殊样式、自定义宏及受保护内容可能无法转换或无法原样保留。此版未发布 Intel 包。视频中的界面和转换动画为操作演示。
+安装包采用 ad hoc 签名，未经 Apple 公证。请参阅[安装说明](https://github.com/whiteMo0623/LinkMath/blob/main/README.md)。旧 MTEF、特殊样式、自定义宏及受保护内容可能无法转换或无法原样保留。此版未发布 Intel 包。视频中的界面和转换动画为操作演示。
 
 ### English
 
