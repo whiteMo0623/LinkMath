@@ -1,5 +1,16 @@
 # 更新日志 · Changelog
 
+## [2.0.1](https://github.com/whiteMo0623/LinkMath/releases/tag/v2.0.1) · 2026-12-31
+
+- 修复输入法提交同一次按键时，根式空位里的变量 `x` 可能变为乘号 `×` 的问题。
+- 保存公式时记录字号，重开后优先读取公式自己的字号。旧公式缺少该信息时，仅在预览宽高能唯一匹配时恢复。
+- 修复可视化区中按 ⌘ + 回车保存可能插入矩阵行的问题。
+- 官网、仓库和管理应用统一使用「[打赏开发者](https://whitemo0623.github.io/LinkMath/sponsor/)」。仅提供微信支付和支付宝，完全自愿。
+
+### English
+
+This patch fixes IME input for `x` in placeholders, saves equation sizes and prevents ⌘ Return from adding a matrix row. For older formulas, size recovery requires a unique match to the preview dimensions. Optional tips are available via WeChat Pay and Alipay.
+
 ## [2.0.0](https://github.com/whiteMo0623/LinkMath/releases/tag/v2.0.0) · 2026-12-31
 
 - **兼容性**　应用正式更名为 LinkMath。仅发布适用于 macOS 13 及以上版本的 Apple 芯片安装包。应用使用 ad hoc 签名，尚未经过 Apple 公证。

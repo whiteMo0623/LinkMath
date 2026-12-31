@@ -12,16 +12,16 @@ npm ci --ignore-scripts
 node --test tests/*.test.cjs
 back_up/venv/bin/python -B -m unittest discover -s tests -v
 python3 scripts/build-release.py --arch arm64
-(cd dist && shasum -a 256 -c LinkMath-macOS-v2.0.0-arm64.zip.sha256)
+(cd dist && shasum -a 256 -c LinkMath-macOS-v2.0.1-arm64.zip.sha256)
 ~~~
 
-上方校验文件名以 v2.0.0 为例，发布新版时请替换版本号。用虚构内容制作测试文档，用虚拟环境中的 Python 运行 `src/convert.py`。在 WPS 中检查公式插入、双击编辑、混合互转，以及保存后再次打开文档。不要把私人文档用于 CI。若需要重新生成模板预览，请在开发环境安装 `playwright-core`，运行 `node scripts/build-previews.cjs /path/to/chromium`。
+上方校验文件名以 v2.0.1 为例，发布新版时请替换版本号。用虚构内容制作测试文档，用虚拟环境中的 Python 运行 `src/convert.py`。在 WPS 中检查公式插入、双击编辑、混合互转，以及保存后再次打开文档。复测根号内输入 x、显式乘号和 ⌘ + 回车保存，检查是否多出矩阵行。以 13 pt 的正文测试 16 pt 独立矩阵和 17.5 pt 行内公式，保存、关闭、重开后核对字号。不要把私人文档用于 CI。若需要重新生成模板预览，请在开发环境安装 `playwright-core`，运行 `node scripts/build-previews.cjs /path/to/chromium`。
 
 ## 发布顺序
 
 1. 在 main 的工作分支中核对代码、许可、文档、版本说明和保密扫描。用 npm version X.Y.Z --no-git-tag-version 同步两个根目录版本文件，填写 CHANGELOG.md。保留旧版本。
 2. 检查 macOS CI 和网页预览。合并后推送对应的 vX.Y.Z 标签，构建工作流只生成 arm64 ZIP 和 SHA-256 文件，在验证后创建草稿。不要改写已发布的标签。
-3. 在下载目录用 shasum -a 256 -c 加校验文件名验证草稿包，实机测试安装、升级、卸载和 WPS 操作。写清系统要求及公证状态。附上正式视频与字幕后再发布。官网引用 v2.0.0 的影片，不要删除对应附件。
+3. 在下载目录用 shasum -a 256 -c 加校验文件名验证草稿包，实机测试安装、升级、卸载和 WPS 操作。写清系统要求及公证状态。核对 `docs/release-vX.Y.Z.md` 中的下载、校验和打赏链接后再发布。补丁版本可直接链接[官网演示](https://whitemo0623.github.io/LinkMath/#film)，官网引用 v2.0.0 的影片，不要删除对应附件。
 4. 发布稳定版后 Pages 工作流会同步最新稳定版的 GitHub 元数据和校验值。核对下载地址、文档、打赏、播放器及移动版。失败时保留旧网站，修复后手动运行 Pages。不要替换已经公开的下载文件。
 5. 打赏渠道在 website/src/config/sponsors.ts 中配置。更换收款码前核对所有权与公开权限，禁止提交商户密钥。仅使用外部支付应用扫码。分叉后移除收款码、.github/FUNDING.yml 和项目专属外链。
 
@@ -35,6 +35,6 @@ Build on Apple Silicon macOS 13+ with Xcode Command Line Tools. For source tests
 
 Use the commands in the [build section](#桌面端构建与测试). Run the file converter with a synthetic DOCX through the virtual environment's Python and src/convert.py. Test insertion, double-click editing, mixed conversions and reopening in WPS. Never use private test files in CI. To regenerate src/web/previews.js install playwright-core in your development environment and run node scripts/build-previews.cjs /path/to/chromium.
 
-For each version, update both package files and the changelog. After checks pass, tag the reviewed commit. Verify the draft ZIP and checksum, test in WPS, attach the media and publish. Keep older assets and tags intact. Check Pages, downloads, support links and film playback. Remove the maintainer’s payment images and funding links before deploying a fork.
+For each version, update both package files and the changelog. After checks pass, tag the reviewed commit. Verify the draft ZIP and checksum, test in WPS, verify the release notes and publish. Patch releases can link to the existing film on the website. Keep older assets and tags intact. Check Pages, downloads, support links and film playback. Remove the maintainer’s payment images and funding links before deploying a fork.
 
 From website/ run npm ci, npm run dev, npm run build and npm test. The base path is /LinkMath/. For release builds the Pages workflow fetches verified public release metadata and the 1080p film. Local preview uses local files when available. Only the website output is deployed. Screenshots must use synthetic examples. No analytics, external font services or credentials are needed.
