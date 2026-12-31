@@ -14,10 +14,10 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / 'build'
-CACHE = BUILD / 'cache'
-APP_NAME = 'WPS LaTeX MathType'
-EXECUTABLE = 'WPSLaTeXMathType'
+BUILD = ROOT / 'back_up' / 'release-build'
+CACHE = ROOT / 'build' / 'cache'
+APP_NAME = 'LinkMath'
+EXECUTABLE = 'LinkMath'
 MIN_MACOS = '13.0'
 
 
@@ -91,10 +91,13 @@ def bundle_app(app, version, arch):
     contents = app / 'Contents'
     macos = contents / 'MacOS'
     macos.mkdir()
+    icon = ROOT / 'macos/AppIcon.icns'
+    shutil.copyfile(icon, contents / 'Resources' / icon.name)
     info = {
         'CFBundleDevelopmentRegion': 'zh_CN',
         'CFBundleDisplayName': APP_NAME,
         'CFBundleExecutable': EXECUTABLE,
+        'CFBundleIconFile': icon.name,
         'CFBundleIdentifier': 'org.wpslatexmathtype.macos',
         'CFBundleName': APP_NAME,
         'CFBundlePackageType': 'APPL',
@@ -105,6 +108,7 @@ def bundle_app(app, version, arch):
     }
     (contents / 'Info.plist').write_bytes(plistlib.dumps(info))
     run('/usr/bin/xcrun', '--sdk', 'macosx', 'swiftc', '-O',
+        '-file-prefix-map', f'{ROOT}=.',
         '-target', f'{arch}-apple-macos{MIN_MACOS}', ROOT / 'macos/Main.swift',
         '-o', macos / EXECUTABLE)
     run('/usr/bin/codesign', '--force', '--sign', '-', '--timestamp=none', app)
@@ -116,6 +120,10 @@ def verify_zip(workspace, archive, arch):
     run('/usr/bin/ditto', '-x', '-k', archive, portable)
     app = portable / f'{APP_NAME}.app'
     run('/usr/bin/codesign', '--verify', '--deep', '--strict', app)
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    icon = app / 'Contents/Resources' / info['CFBundleIconFile']
+    if digest(icon) != digest(ROOT / 'macos/AppIcon.icns'):
+        raise RuntimeError('Release app icon differs from the source icon')
     for executable in (app / 'Contents/MacOS' / EXECUTABLE,
                        app / 'Contents/Resources/node/bin/node'):
         run('/usr/bin/lipo', executable, '-verify_arch', arch)
@@ -137,16 +145,17 @@ def verify_zip(workspace, archive, arch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--arch', choices=('arm64', 'x86_64'), default=platform.machine())
+    parser.add_argument('--arch', choices=('arm64',), default='arm64')
     args = parser.parse_args()
-    if platform.system() != 'Darwin':
-        parser.error('Release builds require macOS and Xcode Command Line Tools.')
+    if platform.system() != 'Darwin' or platform.machine() != 'arm64':
+        parser.error('Release builds require Apple Silicon macOS and Xcode Command Line Tools.')
     runtimes = json.loads((ROOT / 'scripts/runtimes.json').read_text())[args.arch]
+    BUILD.mkdir(parents=True, exist_ok=True)
     version = json.loads((ROOT / 'package.json').read_text())['version']
     CACHE.mkdir(parents=True, exist_ok=True)
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)
-    filename = f'wps-latex-mathtype-macos-v{version}-{args.arch}.zip'
+    filename = f'LinkMath-macOS-v{version}-{args.arch}.zip'
 
     with TemporaryDirectory(prefix=f'{args.arch}-', dir=BUILD) as directory:
         workspace = Path(directory)

@@ -13,24 +13,35 @@ const {liteAdaptor} = require('mathjax-full/js/adaptors/liteAdaptor.js');
 const {RegisterHTMLHandler} = require('mathjax-full/js/handlers/html.js');
 const {SerializedMmlVisitor} = require('mathjax-full/js/core/MmlTree/SerializedMmlVisitor.js');
 const {STATE} = require('mathjax-full/js/core/MathItem.js');
+require('mathjax-full/js/input/tex/color/ColorConfiguration.js');
 require('mathjax-full/js/input/tex/ams/AmsConfiguration.js');
 require('mathjax-full/js/input/tex/boldsymbol/BoldsymbolConfiguration.js');
 
 const adaptor = liteAdaptor();
 RegisterHTMLHandler(adaptor);
-const input = new TeX({
-  packages: ['base', 'ams', 'boldsymbol'],
-  tags: 'none',
-  maxBuffer: 6000,
-  maxMacros: 1000,
-  formatError(_jax, err) { throw err; },
-});
-const document = mathjax.document('', {InputJax: input, OutputJax: new SVG({fontCache: 'none'})});
+function createEngine() {
+  const input = new TeX({
+    packages: ['base', 'ams', 'boldsymbol', 'color'],
+    tags: 'none',
+    maxBuffer: 6000,
+    maxMacros: 1000,
+    formatError(_jax, err) { throw err; },
+  });
+  const document = mathjax.document('', {InputJax: input, OutputJax: new SVG({fontCache: 'none'})});
+  return {input, document};
+}
 const visitor = new SerializedMmlVisitor();
 
 function render({latex, display, size}, workspace) {
-  input.reset();
+  const {input, document} = createEngine();
   const tree = document.convert(latex, {display, end: STATE.CONVERT});
+  tree.walkTree(node => {
+    const color = node.attributes?.getExplicit('mathcolor');
+    if (node.attributes?.getExplicit('mathbackground')) throw new Error('暂不支持公式背景色，请使用文字颜色。');
+    if (color && !/^(?:[a-z]+|#[0-9a-f]{3}(?:[0-9a-f]{3})?|rgb\([\d.,% ]+\))$/i.test(color)) {
+      throw new Error('请使用文字颜色名称或十六进制颜色。');
+    }
+  });
   const mathml = visitor.visitTree(tree);
   input.reset();
   const rendered = document.convert(latex, {display});
@@ -57,6 +68,8 @@ function render({latex, display, size}, workspace) {
     timeout: 5000,
   });
   const png = fs.readFileSync(preview, 'base64');
+  fs.unlinkSync(source);
+  fs.unlinkSync(preview);
   return {mathml, png, widthPx, heightPx, depth: Math.max(0, (top + height) * scale)};
 }
 

@@ -1,0 +1,71 @@
+{
+  "fps": 60,
+  "scenes": [
+    {
+      "id": "Opening",
+      "seconds": 6,
+      "base": 6,
+      "copy": ["当 AI 开始写作。", "公式，也该跟上了。"],
+      "action": "从变量、上下标与分数线构建均方误差，拆解为 LaTeX。"
+    },
+    {
+      "id": "Introducing",
+      "seconds": 7,
+      "base": 7,
+      "copy": ["Introducing", "LinkMath", "为学术写作而生。"],
+      "action": "源码收拢，揭晓原始图标和品牌名。"
+    },
+    {
+      "id": "FromAI",
+      "seconds": 12,
+      "base": 12,
+      "copy": ["从 AI，到你的论文。"],
+      "action": "输入问题，流式输出保留定界符的正文，复制，切换至 WPS。"
+    },
+    {
+      "id": "OneClick",
+      "seconds": 16,
+      "base": 16,
+      "copy": ["一次点击。", "所有公式，井然有序。"],
+      "action": "粘贴，拖选整段，打开 LinkMath，点击双向转换。六处公式错峰重排。"
+    },
+    {
+      "id": "BothWays",
+      "seconds": 10,
+      "base": 10,
+      "copy": ["双向转换。", "随心切换。"],
+      "action": "选中公式，还原独立公式源码，重新选择，点击同一个按钮。"
+    },
+    {
+      "id": "DoubleClick",
+      "seconds": 14,
+      "base": 14,
+      "copy": ["所见，即可编辑。", "源码，实时同步。"],
+      "action": "双击已有对象，修改两个权重和下标，切换输入区，原位保存。"
+    },
+    {
+      "id": "Create",
+      "seconds": 12,
+      "base": 12,
+      "copy": ["从一个符号，到复杂公式。", "一切，触手可及。"],
+      "action": "定位空段，打开插入面板，浏览四组模板并切回矩阵，依次填写四个空位并插入。"
+    },
+    {
+      "id": "Research",
+      "seconds": 7,
+      "base": 7,
+      "copy": ["批量转换", "双向编辑", "本地运行", "为 macOS 而生"],
+      "action": "四个独立的立体数学排版镜头。"
+    },
+    {
+      "id": "EndCard",
+      "seconds": 6,
+      "base": 6,
+      "copy": ["LinkMath", "让公式，回归简单。", "For macOS · WPS Office"],
+      "action": "图标和品牌标语。最后三个要素停稳。"
+    }
+  ],
+  "music": "Music.wav",
+  "prompt": "请用学术论文的语言，介绍自注意力机制的计算过程，并给出相关公式。请保留 LaTeX 源码。",
+  "heading": "3.2 Self-Attention Mechanism"
+}

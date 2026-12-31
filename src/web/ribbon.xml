@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
+<customUI onLoad="OnEquationRibbonLoad" xmlns="http://schemas.microsoft.com/office/2006/01/customui">
   <ribbon startFromScratch="false">
     <tabs>
-      <tab id="latexMathTypeTab" label="LaTeX / MathType">
+      <tab id="latexMathTypeTab" label="LinkMath">
         <group id="latexMathTypeGroup" label="公式">
-          <button id="latexMathTypeConvert" label="LaTeX → MathType" size="large"
-                  onAction="OnMathTypeConvert"
-                  screentip="将选区内的 LaTeX 转为 MathType 对象"
-                  supertip="选中正文或表格中的文字，也可以按 Command+A 全选。生成的对象可在装有 MathType 7 的 Windows Word 中编辑。"/>
-          <button id="mathTypeLatexConvert" label="MathType → LaTeX" size="large"
-                  onAction="OnMathTypeDecode"
-                  screentip="将选区内的 MathType 公式还原为 LaTeX"
-                  supertip="可选中一个 MathType 对象、包含公式的正文或表格，也可以按 Command+A 全选。"/>
+          <button id="mathTypeInsert" label="插入公式" size="large" onAction="OnMathTypeInsert"
+                  screentip="在光标处插入新公式，双击已有公式即可编辑"
+                  supertip="用模板或 LaTeX 编写公式，按 ⌘ + 回车 插入。双击文档中的 MathType 公式可原位修改。"/>
+          <button id="mathTypeToggle" label="LaTeX ⇄ MathType" size="large" onAction="OnMathTypeToggle"
+                  screentip="选中 LaTeX 生成公式，选中 MathType 还原源码"
+                  supertip="选中带定界符的 LaTeX（如 $x^2$）可生成公式，选中 MathType 公式可还原源码。混合选区会同时互换两种格式，普通文字保持不变。"/>
         </group>
       </tab>
     </tabs>

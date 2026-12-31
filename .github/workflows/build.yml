@@ -1,32 +1,51 @@
-name: Build macOS packages
-
+name: Apple Silicon
 on:
   pull_request:
+    paths: ['src/**', 'macos/**', 'scripts/**', 'tests/**', 'package*.json', 'requirements.lock', '.github/workflows/build.yml']
   push:
+    branches: [main]
     tags: ['v*']
+    paths: ['src/**', 'macos/**', 'scripts/**', 'tests/**', 'package*.json', 'requirements.lock', '.github/workflows/build.yml']
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
-    runs-on: ${{ matrix.runner }}
+  package:
+    runs-on: macos-15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 scripts/build-release.py --arch ${{ matrix.arch }}
-      - uses: actions/upload-artifact@v6
+      - name: Check release version, UI and installer
+        run: |
+          test "$(uname -m)" = arm64
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"; fi
+          for script in src/web/*.js src/*.cjs scripts/*.cjs; do node --check "$script"; done
+          node --test tests/*.test.cjs
+      - name: Build, extract, verify signature, test offline conversion
+        run: python3 scripts/build-release.py --arch arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wps-latex-mathtype-macos-${{ matrix.arch }}
-          path: dist/*
+          name: LinkMath-arm64
+          path: dist/LinkMath-*-arm64.zip*
           if-no-files-found: error
+          compression-level: 0
+      - name: Verify checksum
+        run: cd dist && shasum -a 256 -c *.sha256
+  draft:
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Prepare release for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n LinkMath-arm64
+          sha256sum -c *.sha256
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "LinkMath $GITHUB_REF_NAME" --generate-notes LinkMath-*-arm64.zip*

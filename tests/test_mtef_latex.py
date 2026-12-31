@@ -1,4 +1,6 @@
 from base64 import b64encode
+from io import BytesIO
+from PIL import Image
 import os
 from pathlib import Path
 import sys
@@ -14,6 +16,37 @@ from mtef_writer import compound_object
 
 
 class MathTypeToLatexTests(unittest.TestCase):
+    def test_symbol_templates_survive_repeated_edits(self):
+        with Renderer() as renderer:
+            for latex in [r'\phi+\varphi', r'\Delta+\Omega', r'\nabla+\infty', r'\forall x\exists y']:
+                with self.subTest(latex=latex):
+                    restored = latex
+                    for _ in range(2):
+                        obj = renderer.convert(Match(0, len(restored), restored, False), 11)[0]
+                        restored = equation_to_latex(obj)['latex']
+                        self.assertEqual(restored, latex)
+
+    def test_local_color_preview_and_edit(self):
+        latex = r'\frac{a+b}{c}+\textcolor{red}{\sqrt{x^2}}'
+        with Renderer() as renderer:
+            native, preview, *_ = renderer.convert(Match(0, len(latex), latex, False), 11)
+            restored = equation_to_latex(native)['latex']
+            self.assertEqual(restored, r'\frac{a+b}{c}+\textcolor{red}{\sqrt{x^{2}}}')
+            pixels = Image.open(BytesIO(preview)).convert('RGBA')
+            black, red = [], []
+            for x in range(pixels.width):
+                for y in range(pixels.height):
+                    pixel = pixels.getpixel((x, y))
+                    if pixel == (0, 0, 0, 255):
+                        black.append(x)
+                    if pixel == (255, 0, 0, 255):
+                        red.append(x)
+            self.assertLess(max(black), min(red))
+            for expr in (restored, r'a+\textcolor{blue}{x}+b', r'\textcolor{red}{x}^{2}',
+                         r'\frac{\textcolor{red}{x}}{y}', r'\textcolor{#aa2244}{x}'):
+                obj = renderer.convert(Match(0, len(expr), expr, False), 11)[0]
+                self.assertEqual(equation_to_latex(obj)['latex'], expr)
+
     def test_round_trip_preserves_accents_and_matrix_cells(self):
         cases = [
             r'\hat{\theta}_{k}',

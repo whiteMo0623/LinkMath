@@ -12,6 +12,7 @@ from uuid import UUID
 
 from lxml import etree
 import olefile
+from PIL import ImageColor
 from docx_equation.mathtype import mtef
 from docx_equation.mathtype.ole import build_mathtype_ole_object
 
@@ -108,7 +109,11 @@ def token(node: etree._Element, variant: str | None) -> bytes:
         raise UnsupportedFormula(f'不支持 MathML 字体 {variant}')
     result = bytearray()
     for index, char in enumerate(value):
-        if variant:
+        if variant == 'normal' and kind != 'mtext' and char in GREEK:
+            style = 5 if char.isupper() else 4
+        elif variant == 'normal' and kind != 'mtext' and char in '∞∇∅∀∃¬%':
+            style = 6
+        elif variant:
             style = STYLES[variant]
         elif char in GREEK or char in ('ϵ', 'ϱ'):
             style = 5 if char.isupper() else 4
@@ -127,8 +132,17 @@ def token(node: etree._Element, variant: str | None) -> bytes:
 
 def encode(node: etree._Element, variant: str | None = None, level: int = 0) -> bytes:
     variant = node.get('mathvariant', variant)
-    if any(node.get(x) for x in ('mathcolor', 'mathbackground')):
-        raise UnsupportedFormula('暂不转换带颜色的公式')
+    if node.get('mathbackground'):
+        raise UnsupportedFormula('暂不支持公式背景色，请使用文字颜色。')
+    if node.get('mathcolor'):
+        # Color persists across MTEF lists. Restore the enclosing style explicitly.
+        current = int(node.get('_mt_color'))
+        parent = int(node.get('_mt_parent'))
+        node.attrib.pop('mathcolor')
+        content = encode(node, variant, level)
+        if current == parent:
+            return content
+        return bytes([15, current]) + content + bytes([15, parent])
     kind = tag(node)
     children = list(node)
     full = bytes([10 + min(level, 2)])
@@ -172,7 +186,7 @@ def encode(node: etree._Element, variant: str | None = None, level: int = 0) -> 
         base, *scripts = children
         base_text = text_of(base)
         if kind == 'mover':
-            accents = {'¯': 13, '‾': 13, '^': 33, '~': 32, '˜': 32, '→': 31}
+            accents = {'―': 13, '¯': 13, '‾': 13, '^': 33, '~': 32, '˜': 32, '→': 31}
             accent_node = scripts[0]
             accent = text_of(accent_node)
             base_record = encode(base, variant, level)
@@ -185,7 +199,7 @@ def encode(node: etree._Element, variant: str | None = None, level: int = 0) -> 
             if accent in accents:
                 return template(accents[accent], 2 if accent == '→' else 0, line(base_record))
             raise UnsupportedFormula(f'不支持的顶部标记 {accent!r}')
-        if kind == 'munder' and text_of(scripts[0]) in ('_', '‾', '\u0332'):
+        if kind == 'munder' and text_of(scripts[0]) in ('_', '―', '‾', '\u0332'):
             return template(12, 0, line(encode(base, variant, level)))
         lower = encode(scripts[0], variant, level + 1) if kind != 'msup' else None
         upper = encode(scripts[-1], variant, level + 1) if kind in ('msup', 'msubsup', 'munderover') else None
@@ -222,6 +236,24 @@ def encode(node: etree._Element, variant: str | None = None, level: int = 0) -> 
 
 def compound_object(mathml: str, display: bool) -> bytes:
     root = etree.fromstring(mathml.encode(), etree.XMLParser(resolve_entities=False, no_network=True))
+    colors = [(0, 0, 0)]
+    for element in root.iter():
+        value = element.get('mathcolor')
+        if not value:
+            continue
+        try:
+            rgb = ImageColor.getrgb(value)
+        except ValueError as error:
+            raise UnsupportedFormula('无法识别文字颜色，请使用 red 或 #FF0000 等颜色。') from error
+        if len(rgb) != 3:
+            raise UnsupportedFormula('暂不支持透明文字颜色。')
+        if rgb not in colors:
+            colors.append(rgb)
+        if len(colors) > 254:
+            raise UnsupportedFormula('单个公式的颜色过多。')
+        parent = next((a.get('_mt_color') for a in element.iterancestors() if a.get('_mt_color')), '1')
+        element.set('_mt_parent', parent)
+        element.set('_mt_color', str(colors.index(rgb) + 1))
     body = encode(root)
     if not body:
         raise UnsupportedFormula('公式为空')
@@ -239,6 +271,9 @@ def compound_object(mathml: str, display: bool) -> bytes:
         marker = b'MT Extra Tiger\x00'
         script_font = b'\x13EuclidMath1\x00\x11\x06Euclid Math One\x00\x08\x06\x00'
         preamble = preamble.replace(marker, marker + script_font, 1)
+    if len(colors) > 1:
+        for rgb in colors:
+            preamble.extend(struct.pack('<BB3H', 16, 0, *(round(v * 1000 / 255) for v in rgb)))
     native = bytes(preamble) + b'\x0a' + line(body) + END
     if len(native) + 28 >= 4096:
         raise UnsupportedFormula('此公式超过当前 OLE 对象的长度上限')

@@ -12,31 +12,33 @@ const DOCUMENT_REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/r
 const PACKAGE_REL_NS = 'http://schemas.openxmlformats.org/package/2006/relationships';
 let conversionInProgress = false;
 
-function getSelection(app, reverse = false) {
+function getEquationSelection(app, reverse = false, allowCursor = false) {
   const doc = app.ActiveDocument;
   if (!doc) {
     throw new Error('请打开一个 WPS 文字文档。');
   }
   const selection = app.Selection;
   const range = selection.Range;
-  if (range.Start === range.End) {
+  const start = range.Start, end = range.End;
+  const cursor = allowCursor && start === end;
+  if (!cursor && start === end) {
     throw new Error(reverse ? '请选中 MathType 公式，或按 Command+A 全选。'
       : '请选中含 LaTeX 的文字。转换正文时可按 Command+A 全选。');
   }
   const type = selection.Type;
   if (selection.StoryType !== MAIN_STORY
-      || (type !== NORMAL_SELECTION && !(reverse && type === INLINE_SHAPE_SELECTION))) {
+      || (!cursor && type !== NORMAL_SELECTION && !(reverse && type === INLINE_SHAPE_SELECTION))) {
     throw new Error('请选择正文或表格中的连续文字。');
   }
   if (doc.Path && !/\.docx$/i.test(doc.Name)) {
     throw new Error('请在 .docx 文档中使用此命令，以便保存 MathType 对象。');
   }
   assertEditable(doc);
-  if (!reverse && typeof range.InsertXML !== 'function') {
+  if ((!reverse || cursor) && typeof range.InsertXML !== 'function') {
     throw new Error('当前 WPS 版本缺少原位插入公式对象的接口。');
   }
   return {
-    doc, fullName: doc.FullName, start: range.Start, end: range.End, text: range.Text, type,
+    doc, fullName: doc.FullName, start, end, text: range.Text, type,
   };
 }
 
@@ -167,7 +169,11 @@ function planReplacements(doc, spans, matches) {
 }
 
 function insertEquation(doc, edit, xml) {
-  replaceAndVerify(doc, edit, range => range.Text === edit.source, range => range.InsertXML(xml), replacement => {
+  const matches = edit.payload
+    ? range => range.Text === '\x01' && range.InlineShapes.Count === 1
+      && mathTypeShape(range.InlineShapes.Item(1)) && equationPayload(range) === edit.payload
+    : range => range.Text === edit.source;
+  return replaceAndVerify(doc, edit, matches, range => range.InsertXML(xml), replacement => {
     const shapes = replacement.InlineShapes;
     if (replacement.Text !== '\x01' || shapes.Count !== 1) {
       throw new Error('WPS 未在原位置插入单个行内对象。');
@@ -187,47 +193,6 @@ function restoreFailedReplacement(doc, unchanged, attempts = 1) {
   if (!unchanged()) {
     throw new Error('WPS 无法恢复本次替换。请检查当前公式及其所在段落。');
   }
-}
-
-async function convertSelection(app) {
-  const snapshot = getSelection(app);
-  const { spans, unmapped } = textSpans(snapshot);
-  const { token } = await requestJSON('/api/session');
-  const { matches, warningCount } = await requestJSON('/api/scan', {
-    segments: spans.map(span => span.text),
-  }, token);
-  assertSameSelection(app, snapshot);
-  const { edits, skipped } = planReplacements(snapshot.doc, spans, matches);
-  const notes = [];
-  if (unmapped) notes.push(unmapped + ' 个范围的字符位置无法校对，已跳过。');
-  if (warningCount) notes.push(warningCount + ' 处定界符需要检查。');
-  if (skipped) notes.push(skipped + ' 个公式位于带特殊结构的范围，已保留。');
-  if (!edits.length) {
-    return [matches.length ? '没有可安全替换的公式。' : '选区中没有找到完整的 LaTeX 公式。', ...notes].join('\n');
-  }
-  const { results } = await requestJSON('/api/render', { items: edits.map(edit => edit.options) }, token);
-  assertSameSelection(app, snapshot);
-  if (!Array.isArray(results) || results.length !== edits.length) {
-    throw new Error('本地服务返回的公式数不一致，请重试。');
-  }
-  const failures = results.filter(result => typeof result.xml !== 'string');
-  if (failures.length) {
-    const reason = String(failures[0].error || '解析失败').slice(0, 180);
-    notes.push(failures.length + ' 个公式生成失败，已保留 LaTeX。首个错误为 ' + reason + '。');
-  }
-  let converted = 0;
-  // Earlier coordinates still refer to the original text after the later ranges change.
-  for (let index = edits.length - 1; index >= 0; index--) {
-    const xml = results[index].xml;
-    if (typeof xml !== 'string') continue;
-    try {
-      insertEquation(snapshot.doc, edits[index], xml);
-      converted++;
-    } catch (error) {
-      return ['已转换 ' + converted + ' 个 MathType 对象，本次转换已停止。', String(error.message || error), ...notes].join('\n');
-    }
-  }
-  return ['已转换 ' + converted + ' 个 MathType 对象。', ...notes].join('\n');
 }
 
 function mathTypeShape(shape) {
@@ -326,7 +291,7 @@ function replaceAndVerify(doc, { start, end }, matches, apply, verify) {
     apply(original);
     const replacementEnd = end + doc.Content.End - previousEnd;
     if (replacementEnd <= start) throw new Error('WPS 未返回有效的替换范围。');
-    verify(doc.Range(start, replacementEnd));
+    if (verify(doc.Range(start, replacementEnd))) undoSteps++;
     const delta = replacementEnd - end;
     const mapPosition = position => position < end ? position : position + delta;
     for (const mark of bookmarks) {
@@ -337,6 +302,7 @@ function replaceAndVerify(doc, { start, end }, matches, apply, verify) {
         if (!bookmarkAt(doc, moved)) throw new Error('WPS 未能保留公式书签 ' + moved.name + '。');
       }
     }
+    return replacementEnd;
   } catch (error) {
     restoreFailedReplacement(doc, () => doc.Content.End === previousEnd && matches(doc.Range(start, end))
       && bookmarks.every(mark => bookmarkAt(doc, mark)), undoSteps);
@@ -361,39 +327,79 @@ function insertLatexText(doc, edit, { latex, display }) {
     if (replacement.End !== start + source.length || replacement.Text !== source || replacement.InlineShapes.Count) {
       throw new Error('WPS 未在原位置完整写入 LaTeX。');
     }
+    // WPS copies the OLE image's baseline correction to plain text on replacement.
+    const font = replacement.Font;
+    if (font && typeof font.Position === 'number' && font.Position < 0) {
+      font.Position = 0;
+      return true;
+    }
   });
 }
 
-async function decodeSelection(app) {
-  const snapshot = getSelection(app, true);
-  const { edits, warnings } = selectionObjects(snapshot);
-  if (!edits.length) {
-    return warnings.length ? '没有可转换的 MathType 公式。\n' + warnings[0]
-      : '选区中没有找到 MathType 嵌入对象。';
-  }
+async function toggleSelection(app) {
+  const snapshot = getEquationSelection(app, true, true);
+  const { doc, start, end } = snapshot;
+  if (start === end) return '请选中带定界符的 LaTeX、MathType 公式或包含公式的段落。';
+  // Take both inventories before changing the document. No generated result is scanned again.
+  const objects = selectionObjects(snapshot);
+  const { spans, unmapped } = textSpans(snapshot);
+  const notes = [];
+  if (unmapped) notes.push(unmapped + ' 个范围无法校对位置，已跳过。');
+  if (objects.warnings.length) notes.push(objects.warnings[0]);
   const { token } = await requestJSON('/api/session');
-  const { results } = await requestJSON('/api/decode', { objects: edits.map(edit => edit.payload) }, token);
+  const { matches, warningCount } = spans.length
+    ? await requestJSON('/api/scan', {segments: spans.map(span => span.text)}, token)
+    : {matches: [], warningCount: 0};
   assertSameSelection(app, snapshot);
-  if (!Array.isArray(results) || results.length !== edits.length) {
-    throw new Error('本地服务返回的公式数不一致，请重试。');
+  const { edits, skipped } = planReplacements(doc, spans, matches);
+  if (warningCount) notes.push(warningCount + ' 处公式定界符不完整。');
+  if (skipped) notes.push(skipped + ' 个特殊结构内的公式已保留。');
+  if (!edits.length && !objects.edits.length)
+    return ['选区中没有可转换的公式。', ...notes].join('\n');
+  if (edits.length && typeof doc.Range(start, end).InsertXML !== 'function')
+    throw new Error('当前 WPS 版本缺少原位插入公式对象的接口。');
+
+  const [generated, decoded] = await Promise.all([
+    edits.length ? requestJSON('/api/render', {items: edits.map(edit => edit.options)}, token) : {results: []},
+    objects.edits.length ? requestJSON('/api/decode', {objects: objects.edits.map(edit => edit.payload)}, token) : {results: []}
+  ]);
+  assertSameSelection(app, snapshot);
+  const operations = [];
+  const failures = [];
+  function collect(targets, response, key) {
+    if (!Array.isArray(response.results) || response.results.length !== targets.length)
+      throw new Error('本地服务返回的公式数不一致，请重试。');
+    targets.forEach((edit, index) => {
+      const result = response.results[index];
+      if (typeof result[key] === 'string' && result[key]) operations.push({ edit, result, key });
+      else failures.push(String(result.error || '无法转换此公式。'));
+    });
   }
-  let converted = 0;
-  for (let index = edits.length - 1; index >= 0; index--) {
-    const result = results[index];
-    if (typeof result.latex !== 'string') {
-      warnings.push(String(result.error || '解析失败'));
-      continue;
-    }
+  collect(edits, generated, 'xml');
+  collect(objects.edits, decoded, 'latex');
+  if (failures.length) notes.push('保留 ' + failures.length + ' 个公式。' + failures[0].slice(0, 180));
+  operations.sort((a,b) => b.edit.start - a.edit.start);
+  if (operations.some(({edit}, i) => i && edit.end > operations[i-1].edit.start))
+    throw new Error('选区内的公式范围重叠，已取消转换。');
+  let toObject = 0, toText = 0;
+  for (const {edit, result, key} of operations) {
     try {
-      insertLatexText(snapshot.doc, edits[index], result);
-      converted++;
+      if (key === 'xml') {
+        insertEquation(doc, edit, result.xml);
+        toObject++;
+      } else {
+        insertLatexText(doc, edit, result);
+        toText++;
+      }
     } catch (error) {
-      return '已将 ' + converted + ' 个 MathType 公式转换为 LaTeX，本次转换已停止。\n' + String(error.message || error);
+      notes.unshift('已停止转换。' + String(error.message || error));
+      break;
     }
   }
-  const output = '已将 ' + converted + ' 个 MathType 公式转换为 LaTeX。';
-  if (!warnings.length) return output;
-  return output + '\n保留 ' + warnings.length + ' 个公式。首个原因为 ' + warnings[0].slice(0, 180);
+  const counts = [];
+  if (toObject) counts.push('LaTeX → MathType  ' + toObject + ' 个');
+  if (toText) counts.push('MathType → LaTeX  ' + toText + ' 个');
+  return [counts.join('，') || '没有公式被转换。', ...notes].join('\n');
 }
 
 function runConversion(conversion) {
@@ -406,10 +412,68 @@ function runConversion(conversion) {
   return true;
 }
 
-function OnMathTypeConvert() {
-  return runConversion(convertSelection);
+function OnMathTypeToggle() {
+  return runConversion(toggleSelection);
 }
 
-function OnMathTypeDecode() {
-  return runConversion(decodeSelection);
+function OnMathTypeInsert() {
+  try {
+    if (conversionInProgress) throw new Error('请等待转换完成。');
+    const app = window.Application;
+    const snap = getEquationSelection(app, true, true);
+    if (snap.start !== snap.end) throw new Error('请单击要插入的位置。修改已有公式时，请双击公式。');
+    showEquationDialog(app, 'new-' + snap.start, true);
+  } catch (error) {
+    window.alert(String(error.message || error));
+  }
+  return true;
+}
+
+function showEquationDialog(app, target, create) {
+  const url = new URL('/editor.html', location.href);
+  url.hash = target;
+  if (app.ShowDialog(url.href, create ? 'LinkMath · 插入公式' : 'LinkMath · 公式编辑器', 920, 660, true, true) === false) {
+    throw new Error('无法打开公式编辑器，请检查 WPS 版本。');
+  }
+}
+
+let doubleClickReady = false;
+let pendingEdit = false;
+function OnEquationRibbonLoad() {
+  if (doubleClickReady) return true;
+  try {
+    window.Application.ApiEvent.AddApiEventListener('WindowBeforeDoubleClick', beforeEquationDoubleClick);
+    doubleClickReady = true;
+  } catch (_) { /* The ribbon button also works on builds without events. */ }
+  return true;
+}
+
+function beforeEquationDoubleClick(sel, cancel) {
+  try {
+    const app = window.Application;
+    const eventRange = sel && sel.Range;
+    const selection = eventRange ? sel : app.Selection;
+    if (selection.StoryType !== MAIN_STORY || selection.Type !== INLINE_SHAPE_SELECTION) return;
+    const range = eventRange || selection.Range;
+    const shapes = range.InlineShapes;
+    if (shapes.Count !== 1) return;
+    const shape = shapes.Item(1);
+    if (!mathTypeShape(shape)) return;
+    const flag = cancel || sel;
+    if (flag) flag.Value = true;
+    if (pendingEdit || conversionInProgress) return;
+    const start = range.Start, name = app.ActiveDocument.FullName;
+    const target = String(shape.Range.Start);
+    pendingEdit = true;
+    setTimeout(() => {
+      try {
+        // The dialog checks the object and document again before enabling edits.
+        const doc = app.ActiveDocument;
+        if (doc && doc.FullName === name && app.Selection.Range.Start === start)
+          showEquationDialog(app, target, false);
+      } catch (error) {
+        window.alert(String(error.message || error));
+      } finally { pendingEdit = false; }
+    }, 0);
+  } catch (_) { pendingEdit = false; }
 }

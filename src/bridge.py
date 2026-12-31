@@ -8,7 +8,9 @@ import json
 from pathlib import Path
 import secrets
 import sys
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock, Timer
+
+from convert import Renderer
 
 from fragments import render_batch, scan_segments
 from mtef_latex import decode_batch
@@ -20,8 +22,17 @@ STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/index.html': ('index.html', 'text/html; charset=utf-8'),
     '/ribbon.xml': ('ribbon.xml', 'application/xml; charset=utf-8'),
+    '/previews.js': ('previews.js', 'text/javascript; charset=utf-8'),
+    '/mathlive-static.css': ('mathlive-static.css', 'text/css; charset=utf-8'),
     '/main.js': ('main.js', 'text/javascript; charset=utf-8'),
 }
+for name, mime in [('palette.js', 'text/javascript; charset=utf-8'), ('editor.html', 'text/html; charset=utf-8'),
+                   ('editor.js', 'text/javascript; charset=utf-8'),
+                   ('mathlive.min.js', 'text/javascript; charset=utf-8')]:
+    STATIC['/' + name] = (name, mime)
+for font in (WEB_ROOT / 'fonts').glob('*.woff2'):
+    STATIC['/fonts/' + font.name] = ('fonts/' + font.name, 'font/woff2')
+
 MAX_REQUEST_BYTES = 16 * 1024 * 1024
 RENDER_SLOT = BoundedSemaphore(1)
 
@@ -34,6 +45,43 @@ class Bridge(ThreadingHTTPServer):
         self.host = f'127.0.0.1:{self.server_port}'
         self.origin = 'http://' + self.host
         self.token = secrets.token_urlsafe(32)
+        self.renderer = None
+        self.idle = None
+        self.worker_lock = Lock()
+
+    def retire(self, timer=None):
+        with self.worker_lock:
+            if timer is not None and timer is not self.idle:
+                return
+            if self.idle:
+                self.idle.cancel()
+                self.idle = None
+            if self.renderer:
+                worker, self.renderer = self.renderer, None
+                worker.__exit__(None, None, None)
+
+    def render(self, items):
+        with self.worker_lock:
+            if self.idle:
+                self.idle.cancel()
+            try:
+                if self.renderer is None or self.renderer.process.poll() is not None:
+                    if self.renderer:
+                        self.renderer.__exit__(None, None, None)
+                    self.renderer = Renderer().__enter__()
+                return render_batch(items, self.renderer)
+            finally:
+                # Reuse the engine, never retain a previous document's formula cache.
+                if self.renderer:
+                    self.renderer.cache.clear()
+                timer = Timer(90, lambda: self.retire(timer))
+                timer.daemon = True
+                self.idle = timer
+                timer.start()
+
+    def server_close(self):
+        super().server_close()
+        self.retire()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -55,7 +103,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(data)))
-        self.send_header('Cache-Control', 'no-store')
+        immutable = self.path.startswith('/fonts/') or self.path in ('/mathlive.min.js', '/mathlive-static.css', '/previews.js')
+        self.send_header('Cache-Control', 'private, max-age=3600' if immutable and status == 200 else 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         self.end_headers()
@@ -118,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.respond_json(409, {'error': '正在转换另一批公式，请稍后再试。'})
                     return
                 try:
-                    result = {'results': render_batch(items)}
+                    result = {'results': self.server.render(items)}
                 finally:
                     RENDER_SLOT.release()
         except (UnicodeError, json.JSONDecodeError):

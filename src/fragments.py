@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from contextlib import nullcontext
 from io import BytesIO
 import re
 from zipfile import ZipFile
@@ -93,7 +94,7 @@ def make_fragment(renderer: Renderer, latex: str, display: bool, size: float) ->
     return etree.tostring(package, encoding='unicode')
 
 
-def render_batch(items: list[dict]) -> list[dict]:
+def render_batch(items: list[dict], worker: Renderer | None = None) -> list[dict]:
     if len(items) > MAX_FORMULAS:
         raise ValueError(f'单次最多转换 {MAX_FORMULAS} 个公式。')
     for item in items:
@@ -101,7 +102,7 @@ def render_batch(items: list[dict]) -> list[dict]:
                 or not item['latex'].strip() or not isinstance(item.get('display'), bool)):
             raise ValueError('公式请求格式有误。')
     results = []
-    with Renderer() as renderer:
+    with (nullcontext(worker) if worker is not None else Renderer()) as renderer:
         for item in items:
             size = item.get('size')
             if type(size) not in (float, int) or not 6 <= size <= 72:

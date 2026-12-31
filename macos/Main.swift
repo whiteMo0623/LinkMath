@@ -8,7 +8,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let quit = NSMenuItem(
-            title: "退出 WPS LaTeX ↔ MathType",
+            title: "退出 LinkMath",
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
@@ -32,12 +32,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = menu
 
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 400, height: 210),
+            contentRect: NSRect(x: 0, y: 0, width: 414, height: 245),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
         )
-        window.title = "WPS LaTeX ↔ MathType"
+        window.title = "LinkMath"
         window.delegate = self
         window.isReleasedWhenClosed = false
 
@@ -49,9 +49,24 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
         buttons = actions.map { title, action in
             NSButton(title: title, target: self, action: action)
         }
-        let note = NSTextField(wrappingLabelWithString: "在 WPS 中打开 .docx，可对选区进行双向转换。")
+        let note = NSTextField(wrappingLabelWithString: "在 WPS 的 LinkMath 选项卡中插入或转换公式。")
         note.alignment = .center
-        let layout = NSStackView(views: [note] + buttons)
+        let destinations = [
+            ("官方网站", "https://whitemo0623.github.io/LinkMath/"),
+            ("GitHub", "https://github.com/whiteMo0623/LinkMath"),
+            ("支持开发", "https://whitemo0623.github.io/LinkMath/sponsor/"),
+        ]
+        let links = NSStackView(views: destinations.map { title, url in
+            NSTextField(labelWithAttributedString: NSAttributedString(
+                string: title, attributes: [.link: URL(string: url)!, .font: NSFont.systemFont(ofSize: 12)]
+            ))
+        })
+        for case let link as NSTextField in links.arrangedSubviews {
+            link.allowsEditingTextAttributes = true
+            link.isSelectable = true
+        }
+        links.spacing = 22
+        let layout = NSStackView(views: [note] + buttons + [links])
         layout.orientation = .vertical
         layout.alignment = .centerX
         layout.spacing = 12

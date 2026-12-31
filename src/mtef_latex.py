@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 from dataclasses import dataclass
 from io import BytesIO
+from itertools import groupby
 import re
 import struct
 import unicodedata
@@ -87,6 +88,9 @@ class MTEFReader:
     def __init__(self, data: bytes):
         self.data = data
         self.position = 0
+        self.colors = ['black']
+        self.color = 'black'
+        self.record_colors = {}
         self.fonts: list[tuple[int, str]] = [(0, '')]
         self.styles: dict[int, tuple[int, int]] = {}
 
@@ -175,6 +179,7 @@ class MTEFReader:
             raise UnsupportedEquation('公式嵌套层数过多')
         items = []
         while (tag := self.byte()) != 0:
+            color = self.color
             if tag == 1:
                 opts = self.options(0x0f)
                 if opts & 4:
@@ -215,6 +220,8 @@ class MTEFReader:
                 self.take(self.unsigned())  # reserved extension before the equation
             else:
                 self.definition(tag)
+            if 1 <= tag <= 5 and color != 'black':
+                self.record_colors[id(items[-1])] = color
         return tuple(items)
 
     def ruler(self):
@@ -231,10 +238,19 @@ class MTEFReader:
         elif 10 <= tag <= 14:
             pass
         elif tag == 15:
-            self.unsigned()  # color
+            index = self.unsigned()
+            if index >= len(self.colors):
+                raise UnsupportedEquation('无效的 MathType 颜色索引')
+            self.color = self.colors[index]
         elif tag == 16:
             flags = self.byte()
-            self.take(8 if flags & 1 else 6)
+            values = [min(1000, self.word()) / 1000 for _ in range(4 if flags & 1 else 3)]
+            if flags & 1:
+                values = [(1 - c) * (1 - values[3]) for c in values[:3]]
+            hex_color = '#' + ''.join(f'{round(v * 255):02x}' for v in values)
+            names = {'#000000':'black', '#ff0000':'red', '#0000ff':'blue', '#008000':'green',
+                     '#ffffff':'white', '#ffff00':'yellow', '#800080':'purple', '#ffa500':'orange'}
+            self.colors.append(names.get(hex_color, hex_color))
             if flags & 4:
                 self.c_string()
         elif tag == 17:
@@ -263,7 +279,7 @@ def require_slots(items: tuple[Record, ...]) -> tuple[Slot, ...]:
 
 
 GREEK = dict(zip(
-    'αβγδεζηθικλμνξοπρστυφχψωϵϑϕϖϱςϰΓΔΘΛΞΠΣΥΦΨΩ',
+    'αβγδεζηθικλμνξοπρστυϕχψωϵϑφϖϱςϰΓΔΘΛΞΠΣΥΦΨΩ',
     r'\alpha \beta \gamma \delta \varepsilon \zeta \eta \theta \iota \kappa \lambda \mu \nu \xi o \pi \rho \sigma \tau \upsilon \phi \chi \psi \omega \epsilon \vartheta \varphi \varpi \varrho \varsigma \varkappa \Gamma \Delta \Theta \Lambda \Xi \Pi \Sigma \Upsilon \Phi \Psi \Omega'.split(),
     strict=True,
 ))
@@ -370,12 +386,39 @@ def text_latex(value: str) -> str:
 class LaTeXWriter:
     def __init__(self, reader: MTEFReader):
         self.reader = reader
+        self.color = "black"
         # The bundled writer uses different matrix alignment values from the native samples.
         self.app_matrix_encoding = any(name == 'MT Extra Tiger' for _, name in reader.fonts) and (
             reader.styles.get(9) == (1, 3)
         )
 
     def sequence(self, items: tuple[Record, ...]) -> str:
+        if not self.reader.record_colors:
+            return self.plain_sequence(items)
+        outer = self.color
+        parts = []
+        try:
+            for color, run in groupby(items, lambda obj: self.reader.record_colors.get(id(obj), 'black')):
+                self.color = color
+                records = tuple(run)
+                # A script following a color change still belongs to the preceding base.
+                first = records[0]
+                if parts and isinstance(first, Template) and first.selector in (27, 28, 29) and not first.variation:
+                    self.color = outer
+                    parts[-1] += self.scripts(*self.arguments(first, 2))
+                    self.color = color
+                    records = records[1:]
+                    if not records:
+                        continue
+                text = self.plain_sequence(records)
+                if color != outer:
+                    text = command('textcolor', color, text)
+                parts.append(text)
+        finally:
+            self.color = outer
+        return join_latex(parts)
+
+    def plain_sequence(self, items: tuple[Record, ...]) -> str:
         parts = []
         index = 0
         scripted = False

@@ -25,6 +25,20 @@ from fragments import FLAT_NS
 
 
 class PackagedConversionTests(unittest.TestCase):
+    def test_render_worker_reuse_and_retirement(self):
+        with Bridge(0) as server:
+            sample = dict(latex='x+1', display=False)
+            self.assertIn('xml', server.render([sample])[0])
+            worker = server.renderer
+            self.assertFalse(worker.cache)
+            self.assertIn('error', server.render([dict(sample, latex=r'\badcommand')])[0])
+            self.assertIn('xml', server.render([dict(sample, latex='y')])[0])
+            self.assertIs(server.renderer, worker)
+            server.retire()
+            self.assertIsNotNone(worker.process.poll())
+            self.assertIn('xml', server.render([sample])[0])
+            self.assertIsNot(server.renderer, worker)
+
     def test_selection_to_ole_and_back_over_http(self):
         opener = build_opener(ProxyHandler({}))
         with Bridge(0) as server:

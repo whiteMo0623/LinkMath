@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <path id="tile" d="M390 100H634C736 100 787 100 842 137Q887 167 906 224C924 271 924 317 924 390V634C924 736 924 787 887 842Q857 887 800 906C753 924 707 924 634 924H390C288 924 237 924 182 887Q137 857 118 800C100 753 100 707 100 634V390C100 288 100 237 137 182Q167 137 224 118C271 100 317 100 390 100Z"/>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <linearGradient id="stem" x2="0" y2="1">
+      <stop stop-color="#ff0704"/><stop offset=".73" stop-color="#fa2400"/><stop offset="1" stop-color="#cf1600"/>
+    </linearGradient>
+    <linearGradient id="right">
+      <stop stop-color="#ff7500"/><stop offset=".33" stop-color="#ff9000"/><stop offset="1" stop-color="#ff1003"/>
+    </linearGradient>
+    <linearGradient id="leg" x1=".6" y1="0" x2=".4" y2="1">
+      <stop stop-color="#a10000"/><stop offset=".35" stop-color="#ec0800"/><stop offset="1" stop-color="#ff3900"/>
+    </linearGradient>
+    <linearGradient id="left" x1=".03" y1=".34" x2="1" y2=".72">
+      <stop stop-color="#ff1d04"/><stop offset=".53" stop-color="#ff6400"/><stop offset="1" stop-color="#d00000"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".1" y1=".85" x2=".9" y2="0">
+      <stop stop-color="#ff2500"/><stop offset="1" stop-color="#ffac00"/>
+    </linearGradient>
+  </defs>
+  <use href="#tile" y="10" filter="url(#shadow)" opacity=".21"/>
+  <use href="#tile" fill="white" stroke="#000" stroke-opacity=".07" stroke-width="2"/>
+  <g transform="translate(512 512) scale(.86) translate(-620 -618)">
+    <path fill="url(#stem)" d="M242 706L305 490Q312 467 336 467H402Q416 467 411 481L341 706Z"/>
+    <path fill="url(#right)" d="M249 681Q249 691 266 691H490L493 669Q494 659 502 666L547 710Q554 717 546 724L491 780Q480 790 482 776L484 763H291Q226 763 242 706Z"/>
+    <path fill="url(#leg)" d="M618 532H704L647 744Q642 763 626 763H576Q552 763 559 741Z"/>
+    <path fill="url(#leg)" d="M862 544L912 481Q970 450 976 520L1001 735Q1004 763 976 763H920Q901 763 899 742Z"/>
+    <path fill="url(#left)" d="M605 473H681Q706 473 720 497L788 620L734 692L669 565Q658 543 638 543H595L592 562Q591 571 582 564L530 521Q522 514 531 507L599 454Q609 446 607 460Z"/>
+    <path fill="url(#fold)" d="M731 686L841 496Q854 472 882 472H944Q958 472 964 482Q942 458 919 499L792 710Q784 724 768 724Q750 724 742 708Z"/>
+  </g>
+</svg>

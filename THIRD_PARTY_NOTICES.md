@@ -17,3 +17,9 @@ The project code is licensed under MIT. The release builds include the component
 Python wheel metadata and license files are under `python/lib/python3.12/site-packages/*.dist-info`. The exact upstream binaries and Python wheel hashes are pinned in `scripts/runtimes.json` and `requirements.lock`. The JavaScript dependency and integrity information is in `package-lock.json`.
 
 WPS Office is a product of Kingsoft. MathType is a product of WIRIS. The app uses the local installation of WPS and generates interoperable equation data. It contains no WPS Office or MathType editor binaries.
+
+## UI and publication assets
+
+- The desktop editor and website use [MathLive 0.112.1](https://github.com/arnog/mathlive) under its [MIT license](src/web/MathLive-LICENSE.txt) and [KaTeX fonts](https://github.com/KaTeX/KaTeX) under their [MIT license](src/web/KaTeX-LICENSE.txt). The web demo serves its own copy. The shipped desktop paths are under `src/web/`.
+- The launch film's UI is a simulation. See [film licenses](film/licenses/) for the applicable terms including Lucide (ISC and MIT), Remotion (Remotion License), and MathJax (Apache 2.0). The development tools and their dependencies remain under their respective licenses. No Remotion runtime ships inside LinkMath.
+- The MIT license covers the project's original software code. The project name, logo, video, soundtrack, screenshots, sponsor images and payment identifiers are not offered under that code license. Do not reuse the payment images in a fork. Third-party names and marks belong to their owners. References to Apple, Kingsoft, WPS Office, WIRIS, MathType, OpenAI and ChatGPT describe interoperability or demonstrate a workflow, without affiliation or endorsement.

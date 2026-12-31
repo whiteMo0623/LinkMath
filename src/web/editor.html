@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>LinkMath · 公式编辑器</title>
+<link rel="preload" as="script" href="mathlive.min.js">
+<link rel="preload" as="font" href="fonts/KaTeX_Math-Italic.woff2" crossorigin>
+<link rel="preload" as="font" href="fonts/KaTeX_Main-Regular.woff2" crossorigin>
+<link rel="stylesheet" href="mathlive-static.css">
+<script>const editorSession = fetch('/api/session').then(r => r.json()).catch(() => null);</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#1c2c42;font:14px -apple-system,BlinkMacSystemFont,sans-serif}
+main{padding:18px 22px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+strong{font-weight:600}small{font-size:12px;color:#52647a}header small{margin-left:auto}
+button,select,input{border:1px solid #d5dce5;border-radius:7px;background:white;color:inherit;padding:7px 12px;font:inherit}
+button{cursor:pointer}button:hover{background:#eef5ff;border-color:#7ca9ee}
+button:disabled{opacity:.5;cursor:default}
+nav{gap:4px}nav button{font:18px Georgia,serif;min-width:37px;padding:5px 7px;height:36px}
+math-field,textarea{display:block;width:100%;border:1px solid #ccd6e2;border-radius:9px;background:white;outline:none}
+math-field{font-size:27px;min-height:118px;max-height:42vh;padding:18px 12px;overflow-y:auto;overflow-x:hidden;flex:1}
+math-field:focus-within,textarea:focus{border-color:#286fd3;box-shadow:0 0 0 2px #dceaff}
+textarea{font:15px/1.5 Menlo,monospace;resize:vertical;padding:11px;height:94px}
+input{width:68px}footer{margin-top:auto}#status{margin-right:auto;flex:1;font-size:13px;color:#516783;overflow-wrap:anywhere}
+#status.bad{color:#b23227}#save{background:#1763c2;color:white;border-color:#1763c2}
+
+main{padding:14px 18px;gap:10px;height:100vh;min-height:510px}
+section{background:white;border:1px solid #d6dfe9;border-radius:12px;overflow:hidden;flex:none}
+nav{gap:2px;padding:4px;background:#e9eff7;flex-wrap:nowrap;overflow-x:auto}
+nav button{font:14px -apple-system,sans-serif;flex:1 0 auto;padding:0 8px;background:transparent;border:0;white-space:nowrap}
+nav button[aria-pressed=true]{background:white;color:#1557af;font-weight:600;box-shadow:0 1px 3px #1234}
+#keys{position:relative;height:184px;overflow:hidden}
+.key-page{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,minmax(58px,1fr));gap:6px;padding:9px;overflow:auto;align-content:start;contain:layout paint}
+.key-page[hidden]{display:grid;visibility:hidden;pointer-events:none}
+#keys button{height:78px;padding:0 2px;font-size:20px;display:grid;place-items:center;border-color:#e1e7ef}
+#keys button:hover{color:#154eab;background:#eaf3ff;border-color:#8bb8f2}
+#keys{contain:layout paint}
+#keys button>*{pointer-events:none}
+#keys button .ML__latex,#keys button .ML__latex *{box-sizing:content-box}
+#keys .matrix{grid-template-columns:repeat(8,minmax(77px,1fr))}
+#keys .matrix button{height:78px;font-size:16px}
+#keys .compact button{height:50px}
+#controls{display:flex;gap:4px}#controls button{min-width:36px;padding:5px 7px}
+math-field::part(virtual-keyboard-toggle){display:none}
+math-field{min-height:100px;min-width:0;overflow:auto;font-size:30px}
+textarea{height:clamp(72px,14vh,110px);resize:none;flex:none}
+footer{position:sticky;bottom:0;background:#f5f7fa;padding:4px 0}
+@media(max-width:790px){header small{display:none}header select{margin-left:auto}nav button{font-size:13px;padding:0 6px}}
+</style>
+<script defer src="main.js"></script><script defer src="palette.js"></script>
+<script defer src="editor.js"></script><script defer src="mathlive.min.js"></script>
+<script defer src="previews.js"></script>
+</head><body><main>
+<section><nav aria-label="公式分类"></nav><div id="keys"></div></section>
+<header><strong>可视化编辑</strong><div id="controls"></div><small>Tab 切换空位</small>
+<select id="mode" aria-label="公式样式"><option value="inline">行内公式</option><option value="block">独立公式</option></select>
+<label>字号 <input type="number" id="size" value="11" min="6" max="72" step="0.5"> pt</label></header>
+
+<math-field id="field" aria-label="可视化公式"></math-field>
+<header><label for="source"><strong>LaTeX 源码</strong></label><small>实时同步，无需输入 $ 或 $$</small></header>
+<textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+<footer><span id="status" role="status">正在读取公式…</span><button id="reset">还原</button><button id="cancel">取消</button><button id="save" disabled>保存公式</button></footer>
+</main></body></html>
