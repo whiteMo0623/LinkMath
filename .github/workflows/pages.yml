@@ -3,8 +3,9 @@ on:
   push:
     branches: [main]
     paths: ['website/**', 'assets/branding/**', 'assets/screenshots/**', 'src/web/**', 'film/release/*.srt', 'macos/AppIcon.svg', '.github/workflows/pages.yml']
-  release:
-    types: [published]
+  workflow_run:
+    workflows: ['Stable release published']
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   site:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

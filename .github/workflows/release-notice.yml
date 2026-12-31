@@ -1,0 +1,14 @@
+# The Pages environment only accepts main. Never check out or run tag code
+# here. A completed notification starts the site build on the default branch.
+name: Stable release published
+on:
+  release:
+    types: [published]
+permissions: {}
+jobs:
+  notify:
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Refresh the download page from the latest stable release."
