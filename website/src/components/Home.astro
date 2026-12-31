@@ -1,6 +1,7 @@
 ---
 import {repo,base,release,film4k,pathFor} from '../config/site';
 import Icon from './Icon.astro';
+import {tipLabel} from '../config/sponsors';
 const {en}=Astro.props;
 const t=(a:string,b:string)=>en?b:a;
 const route=(s:string)=>pathFor(en,s);
@@ -74,6 +75,7 @@ const samples = [
     <textarea id="tex" maxlength="6000" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off">{samples[0][1]}</textarea>
   </div>
   <p role="status" class="caption" id="note">{t('公式在浏览器内处理。要在 WPS 中写入 MathType 对象，请使用 Mac 版 LinkMath。','Works in your browser. Use LinkMath on Mac to write MathType objects into WPS.')}</p>
+  <p class="tip-note">{t('这个编辑器帮你省了时间吗？','Did this editor save you time?')} <a class="tip-link" href={route('sponsor')}><Icon name="heart" size={15}/>{tipLabel(en)}</a></p>
 </section>
 <section class="cinema" id="film"><div class="wrap block">
   <span class="label">{t('90 秒产品演示','90-second walkthrough')}</span>
@@ -96,6 +98,6 @@ const samples = [
 </section>
 <section class="closing"><div class="wrap block">
   <h2>{t('下一条公式，在 WPS 里写。','Write your next equation in WPS.')}</h2>
-  <div class="actions"><a class="btn" href={route('download')}>{t('下载 LinkMath','Get LinkMath')}<Icon name="right" size={17}/></a><a class="playlink" href={route('sponsor')}><Icon name="heart" size={17}/>{t('支持开发','Support development')}</a></div>
+  <div class="actions"><a class="btn" href={route('download')}>{t('下载 LinkMath','Get LinkMath')}<Icon name="right" size={17}/></a><a class="tip-button" href={route('sponsor')}><Icon name="heart" size={17}/>{tipLabel(en)}</a></div>
 </div></section>
 <script src="../home.ts"></script>

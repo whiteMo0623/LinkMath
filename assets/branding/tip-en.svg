@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="184" height="38" viewBox="0 0 184 38" role="img" aria-label="Tip the developer">
+<svg xmlns="http://www.w3.org/2000/svg" width="201" height="38" viewBox="0 0 201 38" role="img" aria-label="Tip the developer">
   <title>Tip the developer</title>
   <defs><linearGradient id="warm" x2="1" y2=".55"><stop stop-color="#d2390a"/><stop offset="1" stop-color="#bd2210"/></linearGradient></defs>
-  <rect width="184" height="38" rx="19" fill="url(#warm)"/>
+  <rect width="201" height="38" rx="19" fill="url(#warm)"/>
   <path d="M27 27 19.5 20a5 5 0 0 1 7.5-7 5 5 0 0 1 7.5 7Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
   <text x="44" y="24.2" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="600" fill="#fff">Tip the developer</text>
-  <path d="M159 23l8-8m-8 0h8v8" stroke="#fff" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M176 23l8-8m-8 0h8v8" stroke="#fff" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://whitemo0623.github.io/LinkMath/en/sponsor/"><img src="assets/branding/tip-en.svg" alt="Tip the developer" width="184" height="38"></a><br>
+  <a href="https://whitemo0623.github.io/LinkMath/en/sponsor/"><img src="assets/branding/tip-en.svg" alt="Tip the developer" width="201" height="38"></a><br>
   <sub>If LinkMath saved you time, you can leave an optional tip via WeChat Pay or Alipay.</sub>
 </p>
 

@@ -4,14 +4,14 @@ import Icon from '../components/Icon.astro';
 import Home from '../components/Home.astro';
 import Guide from '../components/Guide.astro';
 import {pages,base,pathFor,repo,release,zip,latest} from '../config/site';
-import {sponsors} from '../config/sponsors';
+import {sponsors,tipLabel} from '../config/sponsors';
 export function getStaticPaths(){
  return [false,true].flatMap(en=>pages.map(page=>({params:{path:((en?'en/':'')+page).replace(/\/$/,'')||undefined},props:{en,page}})));
 }
 const {en,page}=Astro.props;
 const t=(a:string,b:string)=>en?b:a;
 const url=(x='')=>pathFor(en,x);
-const title=({guide:t('使用指南','Guide'),sponsor:t('支持开发','Support'),download:t('下载','Download'),changelog:t('更新日志','Changelog'),privacy:t('隐私说明','Privacy')} as Record<string,string>)[page]||'';
+const title=({guide:t('使用指南','Guide'),sponsor:tipLabel(en),download:t('下载','Download'),changelog:t('更新日志','Changelog'),privacy:t('隐私说明','Privacy')} as Record<string,string>)[page]||'';
 ---
 <Layout {en} {page} {title}>
 {page===''&&<Home {en}/>}
@@ -21,7 +21,8 @@ const title=({guide:t('使用指南','Guide'),sponsor:t('支持开发','Support'
   <h1>{t('下载 LinkMath','Get LinkMath')}</h1>
   <p>{t('仅适用于搭载 Apple 芯片的 Mac。','For Apple Silicon Macs only.')} macOS 13+ · WPS Office</p>
   <div class="actions"><a class="btn" href={zip}><Icon name="download"/>{t('下载 arm64 安装包','Download arm64 ZIP')}</a><a class="playlink" href={url('guide')}>{t('安装指南','Install guide')}<Icon name="right" size={17}/></a></div>
-  <p class="caption">{release.tag}{release.date&&'　·　'+release.date}{release.bytes>0&&'　·　'+(release.bytes/1048576).toFixed(1)+' MiB'}</p></div>
+  <p class="caption">{release.tag}{release.date&&'　·　'+release.date}{release.bytes>0&&'　·　'+(release.bytes/1048576).toFixed(1)+' MiB'}</p>
+  <p class="tip-note">{t('LinkMath 免费开源。用得顺手，欢迎','LinkMath is free and open source. Enjoy using it?')} <a class="tip-link" href={url('sponsor')}><Icon name="heart" size={15}/>{tipLabel(en)}</a></p></div>
   <h2>{t('我的 Mac 适用吗？','Is my Mac compatible?')}</h2>
   <p>{t('在苹果菜单中选择「关于本机」。如果「芯片」一栏显示 Apple M 系列，即可使用。此版本不提供 Intel 安装包。','Open Apple menu → About This Mac. Look for an Apple M-series chip. No Intel package is offered for this version.')}</p>
   <h2>{t('安装前校验','Verify before installing')}</h2>
@@ -33,16 +34,18 @@ const title=({guide:t('使用指南','Guide'),sponsor:t('支持开发','Support'
 </article>}
 {page==='sponsor'&&<article class="wrap narrow sponsor center">
   <div class="love"><Icon name="heart" size={36}/></div>
-  <h1>{t('支持 LinkMath','Support LinkMath')}</h1>
-  <p>{t('如果 LinkMath 帮你省下了排版时间，欢迎请开发者喝杯咖啡。','If LinkMath saved you time, you can buy the developer a coffee.')}<br/>{t('你的支持会用于适配 WPS 更新、测试更多公式和维护开源项目。','Your support helps test equations and maintain WPS compatibility.')}</p>
+  <h1>{tipLabel(en)}</h1>
+  <p>{t('如果 LinkMath 帮你省下了排版时间，欢迎请我喝杯咖啡。','If LinkMath saved you time, you can buy me a coffee.')}<br/>{t('我会继续适配 WPS 更新，测试更多公式。','I’ll keep testing more equations and adapting LinkMath to WPS updates.')}</p>
+  <p class="caption">{t('LinkMath 免费开源。打赏完全自愿，金额由你决定。','LinkMath is free and open source. Tips are optional, and you choose the amount.')}</p>
   <div class="methods">{sponsors.map(s=><section>
     <h2>{en?s.en:s.zh}</h2>
+    <p class="caption">{s.id==='wechat'?t('用微信扫一扫，核对收款人后再付款','Scan in WeChat and verify the recipient before paying.'):t('用支付宝扫一扫，核对收款人后再付款','Scan in Alipay and verify the recipient before paying.')}</p>
     <a href={base+s.image} title={t('打开原图','Open full size')}><img src={base+s.image} width="300" height="450" alt={(en?s.en:s.zh)+t('个人收款码，点击放大',' payment code. Click to enlarge')}/></a>
     <a class="arrow" href={base+s.image} download>{t('保存收款码','Save QR image')}<Icon name="download" size={15}/></a>
   </section>)}</div>
-  <p>{t('点击图片可放大。请用微信或支付宝扫码，核对收款人后自行填写金额。','Scan in WeChat Pay or Alipay, verify the recipient and choose your amount in the app. Click to enlarge.')}</p>
+  <p class="caption">{t('点击收款码可放大。在手机上也可以保存图片，再从支付应用的相册中识别。','Tap a code to enlarge it. On mobile, save the image and select it from the scanner in your payment app.')}</p>
   <p class="caption">{t('金额随心，可参考 ¥6、¥18、¥36、¥68 或 ¥128。','Choose any amount. Suggested contributions in CNY include ¥6, ¥18, ¥36, ¥68 and ¥128.')}</p>
-  <p class="caption">{t('仅限自愿支持。全部核心功能免费开放，本站不处理或记录付款。','Entirely optional. All core features are free. This site does not process or record payments.')}</p>
+  <p class="caption">{t('谢谢你的心意。本站不处理或记录付款。','Thank you. This site does not process or record payments.')}</p>
 </article>}
 {page==='changelog'&&<article class="wrap narrow">
   <span class="label">LinkMath</span><h1>{title}</h1>
@@ -56,7 +59,7 @@ const title=({guide:t('使用指南','Guide'),sponsor:t('支持开发','Support'
 {page==='privacy'&&<article class="wrap narrow"><span class="label">LinkMath</span><h1>{title}</h1>
   <h2>{t('桌面插件','Desktop app')}</h2>
   <p>{t('WPS 加载项将选区文字和公式数据交给本机 127.0.0.1:49265 服务进行转换。桌面端使用临时预览文件，每次请求后清空公式缓存。文件转换会生成副本，遇到失败项时可能在文档旁写入报告。WPS 云同步由你自己的 WPS 设置决定。','The add-in passes selected text and equations to 127.0.0.1:49265 on your Mac. Temporary previews are local and the equation cache clears after each request. File conversion creates a copy and can write a report next to the document. WPS cloud sync is controlled separately.')}</p>
-  <h2>{t('官网与赞助','Website and support')}</h2>
+  <h2>{t('官网与打赏','Website and tips')}</h2>
   <p>{t('在线体验在浏览器内处理公式，不读取本机 WPS 文档。主题偏好保存在浏览器中，复制操作会写入剪贴板。网站没有接入广告和分析脚本。GitHub 托管网页及发行文件，下载、外链和扫码付款由对应平台按各自政策处理。','The playground processes input in your browser without connecting to WPS. Theme settings use local storage and copy uses the clipboard. No project analytics or ads. GitHub hosts the pages and downloads. External links and QR payments are subject to their providers’ policies.')}</p>
   <a href={repo+'/blob/main/PRIVACY.md'}>{t('完整说明','Full policy')} ↗</a>
 </article>}

@@ -1,3 +1,5 @@
+export const tipLabel = (en:boolean) => en ? 'Tip the developer' : '打赏开发者';
+
 // Personal payment images are published with the maintainer's consent.
 // Remove these entries AND their files before deploying a fork.
 export const sponsors = [

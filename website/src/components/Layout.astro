@@ -1,13 +1,14 @@
 ---
 import '../styles/site.css';
 import Icon from './Icon.astro';
+import {tipLabel} from '../config/sponsors';
 import {repo,base,origin,pathFor,release,zip} from '../config/site';
 const {en=false,page='',title}=Astro.props;
 const t=(a:string,b:string)=>en?b:a;
 const url=(p='')=>pathFor(en,p);
 const desc=t('在 Apple 芯片 Mac 上，用 LinkMath 批量互转 WPS 文档中的 LaTeX 和 MathType 公式，双击即可编辑。免费、开源、支持离线使用。','Convert LaTeX and MathType in WPS Writer for macOS. Double-click to edit equations on your Apple Silicon Mac. Free, open source and local.');
 const fulltitle=title?title+' · LinkMath':t('LinkMath · Mac 版 WPS 公式编辑器','LinkMath · Equation editor for WPS on Mac');
-const links=[[url()+'#features',t('功能','Features')],[url()+'#playground',t('在线体验','Try it')],[url('guide'),t('指南','Guide')],[url('changelog'),t('更新日志','Releases')],[repo,'GitHub'],[url('sponsor'),t('支持开发','Support')]];
+const links=[[url()+'#features',t('功能','Features')],[url()+'#playground',t('在线体验','Try it')],[url('guide'),t('指南','Guide')],[url('changelog'),t('更新日志','Releases')],[repo,'GitHub'],[url('sponsor'),tipLabel(en)]];
 ---
 <!DOCTYPE html>
 <html lang={en?'en':'zh-CN'}>
@@ -35,10 +36,13 @@ const links=[[url()+'#features',t('功能','Features')],[url()+'#playground',t('
   <a class="skip" href="#main">{t('跳到正文','Skip to content')}</a>
   <header><div class="wrap bar">
     <a class="brand" href={url()}><img src={base+'runtime/icon.svg'} alt="" width="38" height="38"/>LinkMath</a>
-    <nav id="nav">{links.map(([href,label],i)=><a href={href} aria-current={page && url(page)===href?'page':undefined}>{i===5&&<Icon name="heart" size={15}/>}{label}{i===4&&<Icon name="ext" size={12}/>}</a>)}</nav>
+    <nav id="nav">{links.map(([href,label],i)=><a class={i===5?'tip-menu':undefined} href={href} aria-current={page && url(page)===href?'page':undefined}>{i===5&&<Icon name="heart" size={15}/>}{label}{i===4&&<Icon name="ext" size={12}/>}</a>)}</nav>
     <div class="tools">
       <a class="locale" href={pathFor(!en,page)} hreflang={en?'zh-CN':'en'} lang={en?'zh-CN':'en'} aria-label={en?'简体中文':'English'} title={en?'简体中文':'English'}>{en?'简体中文':'EN'}</a>
       <button id="theme" aria-label={t('切换主题','Change theme')}><i><Icon name="sun" size={18}/></i><b><Icon name="moon" size={17}/></b><u><Icon name="globe" size={17}/></u></button>
+      <a class="tip-button" href={url('sponsor')} aria-label={tipLabel(en)} title={tipLabel(en)} aria-current={page==='sponsor'?'page':undefined}>
+        <Icon name="heart" size={16}/><span>{tipLabel(en)}</span>
+      </a>
       <a class="btn mini" href={url('download')}>{t('下载','Download')}</a>
       <button id="hamburger" aria-expanded="false" aria-controls="nav" aria-label={t('导航菜单','Menu')}><Icon name="menu"/></button>
     </div>
@@ -48,7 +52,7 @@ const links=[[url()+'#features',t('功能','Features')],[url()+'#playground',t('
     <div><a class="brand" href={url()}><img width="38" height="38" src={base+'runtime/icon.svg'} alt=""/>LinkMath</a>
     <p>{t('为 macOS 版 WPS 文字而作。','Made for WPS Writer on Mac.')}</p></div>
     <div>{links.slice(1,4).map(([href,label])=><a href={href}>{label}</a>)}</div>
-    <div><a href={repo}>GitHub ↗</a><a href={repo+'/issues/new/choose'}>{t('反馈问题','Report an issue')}</a><a href={url('sponsor')}>{t('支持开发','Support')}</a></div>
+    <div><a href={repo}>GitHub ↗</a><a href={repo+'/issues/new/choose'}>{t('反馈问题','Report an issue')}</a><a class="tip-link" href={url('sponsor')}><Icon name="heart" size={15}/>{tipLabel(en)}</a></div>
     <div><a href={url('privacy')}>{t('隐私说明','Privacy')}</a><a href={repo+'/blob/main/LICENSE'}>MIT License</a><a href={repo+'/blob/main/THIRD_PARTY_NOTICES.md'}>{t('第三方声明','Notices')}</a></div>
     </div><div class="wrap fine">© 2026 LinkMath　·　{t('独立开源项目，与 Apple、金山办公、WIRIS 和 OpenAI 无隶属关系。','Independent project. Not affiliated with Apple, Kingsoft, WIRIS or OpenAI.')}</div>
   </footer>
