@@ -22,6 +22,7 @@ const links=[[url()+'#features',t('功能','Features')],[url()+'#playground',t('
   <link rel="canonical" href={origin+url(page)}/>
   <link rel="alternate" hreflang="zh-CN" href={origin+pathFor(false,page)}/>
   <link rel="alternate" hreflang="en" href={origin+pathFor(true,page)}/>
+  <link rel="alternate" hreflang="x-default" href={origin+pathFor(false,page)}/>
   <meta property="og:type" content="website"/><meta property="og:title" content={fulltitle}/>
   <meta property="og:description" content={desc}/><meta property="og:url" content={origin+url(page)}/>
   <meta property="og:image" content={origin+base+'runtime/poster.jpg'}/><meta name="twitter:card" content="summary_large_image"/>
@@ -36,7 +37,7 @@ const links=[[url()+'#features',t('功能','Features')],[url()+'#playground',t('
     <a class="brand" href={url()}><img src={base+'runtime/icon.svg'} alt="" width="38" height="38"/>LinkMath</a>
     <nav id="nav">{links.map(([href,label],i)=><a href={href} aria-current={page && url(page)===href?'page':undefined}>{i===5&&<Icon name="heart" size={15}/>}{label}{i===4&&<Icon name="ext" size={12}/>}</a>)}</nav>
     <div class="tools">
-      <a class="locale" href={pathFor(!en,page)} hreflang={en?'zh-CN':'en'}>{en?'中文':'EN'}</a>
+      <a class="locale" href={pathFor(!en,page)} hreflang={en?'zh-CN':'en'} lang={en?'zh-CN':'en'} aria-label={en?'简体中文':'English'} title={en?'简体中文':'English'}>{en?'简体中文':'EN'}</a>
       <button id="theme" aria-label={t('切换主题','Change theme')}><i><Icon name="sun" size={18}/></i><b><Icon name="moon" size={17}/></b><u><Icon name="globe" size={17}/></u></button>
       <a class="btn mini" href={url('download')}>{t('下载','Download')}</a>
       <button id="hamburger" aria-expanded="false" aria-controls="nav" aria-label={t('导航菜单','Menu')}><Icon name="menu"/></button>

@@ -1,4 +1,8 @@
-# Third-party software
+# 第三方声明 · Third-party software
+
+LinkMath 原创软件代码使用 MIT 许可证。随包分发的第三方组件分别适用下表所列的许可。路径相对于应用的 `Contents/Resources`。WPS Office 和 MathType 分属金山办公与 WIRIS，本项目不包含两者的编辑器程序。
+
+桌面编辑器和网站采用 MathLive 与 KaTeX 字体，许可见下文。发布片使用模拟界面，相关声明见[影片许可](film/licenses/)。软件代码的 MIT 许可不涵盖项目名称、图标、影片、配乐、截图、赞助图片或收款信息。请勿在自己的部署中沿用收款码。第三方名称和标志归各自权利人所有。
 
 The project code is licensed under MIT. The release builds include the components identified below under their respective terms. Paths are relative to the app's `Contents/Resources` directory.
 

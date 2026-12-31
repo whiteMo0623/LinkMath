@@ -1,8 +1,8 @@
-# LinkMath release guide · 发布维护
+# 发布维护手册 · LinkMath release guide
 
-## Desktop
+## 桌面端构建与测试
 
-Build on Apple Silicon macOS 13+ with Xcode Command Line Tools. For source tests use Node 22+, npm, and Python 3.12. The packaging script fetches pinned runtimes, verifies hashes, builds the app and runs the Python tests inside an extracted copy. The bundled Python and Node executables are checked for arm64. Keep temporary and verification files under back_up/.
+使用搭载 Apple 芯片、系统为 macOS 13 或更高版本的 Mac。安装 Xcode 命令行工具、Node.js 22 或更高版本、npm 和 Python 3.12。打包脚本会验证固定版本的运行时，构建应用，再从解压副本中检查 arm64 架构和运行测试。临时文件和验证产物放在 `back_up/` 下。
 
 ~~~sh
 mkdir -p back_up
@@ -15,7 +15,7 @@ python3 scripts/build-release.py --arch arm64
 (cd dist && shasum -a 256 -c LinkMath-macOS-v2.0.0-arm64.zip.sha256)
 ~~~
 
-Run the file converter with a synthetic DOCX through the virtual environment's Python and src/convert.py. Test insertion, double-click editing, mixed conversions and reopening in WPS. Never use private test files in CI. To regenerate src/web/previews.js install playwright-core in your development environment and run node scripts/build-previews.cjs /path/to/chromium.
+上方校验文件名以 v2.0.0 为例，发布新版时请替换版本号。用虚构内容制作测试文档，用虚拟环境中的 Python 运行 `src/convert.py`。在 WPS 中检查公式插入、双击编辑、混合互转，以及保存后再次打开文档。不要把私人文档用于 CI。若需要重新生成模板预览，请在开发环境安装 `playwright-core`，运行 `node scripts/build-previews.cjs /path/to/chromium`。
 
 ## 发布顺序
 
@@ -25,6 +25,16 @@ Run the file converter with a synthetic DOCX through the virtual environment's P
 4. 发布稳定版后 Pages 工作流会同步最新稳定版的 GitHub 元数据和校验值。核对下载地址、文档、赞助、播放器及移动版。失败时保留旧网站，修复后手动运行 Pages。不要替换已经公开的下载文件。
 5. 赞助渠道在 website/src/config/sponsors.ts 中配置。更换收款码前核对所有权与公开权限，禁止提交商户密钥。仅使用外部支付应用扫码。分叉后移除收款码、.github/FUNDING.yml 和项目专属外链。
 
-## Website
+## 官网
+
+在 `website/` 目录使用 Node.js 24。运行 `npm ci` 安装依赖，运行 `npm run dev` 预览，再用 `npm run build` 和 `npm test` 检查站点。站点根路径为 `/LinkMath/`，默认简体中文。正式部署会校验公开发行包的元数据和 1080p 影片。只有构建结果会上传到 Pages。截图请用虚构示例。
+
+## English
+
+Build on Apple Silicon macOS 13+ with Xcode Command Line Tools. For source tests use Node 22+, npm, and Python 3.12. The packaging script fetches pinned runtimes, verifies hashes, builds the app and runs the Python tests inside an extracted copy. The bundled Python and Node executables are checked for arm64. Keep temporary and verification files under back_up/.
+
+Use the commands in the [build section](#桌面端构建与测试). Run the file converter with a synthetic DOCX through the virtual environment's Python and src/convert.py. Test insertion, double-click editing, mixed conversions and reopening in WPS. Never use private test files in CI. To regenerate src/web/previews.js install playwright-core in your development environment and run node scripts/build-previews.cjs /path/to/chromium.
+
+For each version, update both package files and the changelog. After checks pass, tag the reviewed commit. Verify the draft ZIP and checksum, test in WPS, attach the media and publish. Keep older assets and tags intact. Check Pages, downloads, support links and film playback. Remove the maintainer’s payment images and funding links before deploying a fork.
 
 From website/ run npm ci, npm run dev, npm run build and npm test. The base path is /LinkMath/. For release builds the Pages workflow fetches verified public release metadata and the 1080p film. Local preview uses local files when available. Only the website output is deployed. Screenshots must use synthetic examples. No analytics, external font services or credentials are needed.

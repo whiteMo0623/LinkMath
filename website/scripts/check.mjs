@@ -12,6 +12,14 @@ for (const file of files) {
   const html=fs.readFileSync(path.join('dist',file),'utf8');
   assert.ok(html.includes('lang="'+(file.startsWith('en/')?'en':'zh-CN')+'"'),file);
   assert.ok(html.includes('<title>') && html.includes('name="description"'),file);
+  const zhRoute=file.replace(/^en\//,'').replace(/index\.html$/,'');
+  if(file!=='404.html'){
+    const alts = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
+    assert.deepEqual(alts.map(m=>m[1]),['zh-CN','en','x-default'],file);
+    assert.equal(alts[0][2],'https://whitemo0623.github.io/LinkMath/'+zhRoute,file);
+    assert.equal(alts[1][2],'https://whitemo0623.github.io/LinkMath/en/'+zhRoute,file);
+    assert.equal(alts[2][2],alts[0][2],file);
+  }
   if(file.includes('download/'))assert.ok(html.includes(release.file)&&html.includes(release.sha),file);
   if(!file.includes('sponsor/'))assert.ok(!html.includes('support/wechat.png'),file);
   for(const [,link] of html.matchAll(/\s(?:src|href|poster)="([^"]+)"/g)){

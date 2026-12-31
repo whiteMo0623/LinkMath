@@ -15,10 +15,10 @@
 
 ### 安装与升级
 
-1. 解压 arm64 ZIP，把 LinkMath.app 拖到「应用程序」。首次使用前打开一次 WPS。
-2. 启动 LinkMath，点「安装或更新 WPS 加载项」。旧版升级也要执行此步骤。
-3. 保存文档，完全退出并重开 WPS。核对加载项名称 LaTeXToMathTypeSelection 和本地地址 http://127.0.0.1:49265/。用副本先试。
-4. 下载 ZIP 和 .sha256 到同一目录，在该目录运行 `shasum -a 256 -c LinkMath-macOS-v2.0.0-arm64.zip.sha256`。校验应在首次打开前完成。
+1. 将 ZIP 和 `.sha256` 下载到同一目录。在终端进入该目录后，运行 `shasum -a 256 -c LinkMath-macOS-v2.0.0-arm64.zip.sha256`。确认结果为 `OK` 后再继续。
+2. 解压 arm64 ZIP，把 LinkMath.app 拖到「应用程序」。首次使用前打开一次 WPS。
+3. 启动 LinkMath，点「安装或更新 WPS 加载项」。旧版升级也要执行此步骤。
+4. 保存文档，完全退出并重开 WPS。核对加载项名称 `LaTeXToMathTypeSelection` 和本机地址 `http://127.0.0.1:49265/`。建议先用文档副本试用。
 
 ### 已知限制
 
@@ -26,4 +26,4 @@
 
 ### English
 
-Download the **arm64 ZIP** for Apple Silicon only. Verify its SHA-256, move LinkMath.app into Applications, install or update the add-in, then restart WPS. The build uses an ad hoc signature and is not Apple-notarized. [Setup, editing and limitations](https://github.com/whiteMo0623/LinkMath#installation).
+Download the **arm64 ZIP** for Apple Silicon only. Verify its SHA-256, move LinkMath.app into Applications, install or update the add-in, then restart WPS. The build uses an ad hoc signature and is not Apple-notarized. [Setup, editing and limitations](https://github.com/whiteMo0623/LinkMath/blob/main/README.en.md#installation).

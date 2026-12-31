@@ -22,7 +22,7 @@ nav{gap:clamp(15px,2.6vw,36px);margin-left:auto}
 nav a,.tools,.locale{font-weight:500;font-size:14px}
 nav a,.tools button,.codebar button,.movieFoot a,.palette #restore{display:flex;align-items:center;justify-content:center;gap:5px}
 .tools{gap:14px}
-.locale{font-weight:600;font-size:13px}
+.locale{font-weight:600;font-size:13px;white-space:nowrap}
 nav a:hover,.locale:hover,nav a[aria-current],footer a:hover,.playlink:hover,.codebar button:hover{color:var(--accent)}
 #theme{width:28px;height:36px}
 #theme>*{display:none}
@@ -195,6 +195,8 @@ summary{cursor:pointer;font-size:17px;font-weight:550;line-height:1.5}
  .sponsor p br{display:none}.narrow .actions{flex-wrap:wrap}.guide p,.guide li{font-size:16px}
  .closing .actions{flex-wrap:wrap}.entry h2{font-size:25px}
 }
+@media(max-width:400px){html[lang=en] .bar{gap:6px}html[lang=en] .tools{gap:5px}html[lang=en] .btn.mini{padding-inline:10px}html[lang=en] .locale{font-size:12px}}
+@media(max-width:350px){.bar .brand img{display:none}.bar .brand{font-size:18px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(forced-colors:active){.hero h1 span{background:none;color:CanvasText}}
 @media(max-width:490px){.examples{display:grid;grid-template-columns:repeat(3,1fr)}.examples button{padding-inline:6px}.hero .phone{display:none}.hero p{max-width:22em;margin:auto;text-wrap:balance}.caption{line-height:1.7}}

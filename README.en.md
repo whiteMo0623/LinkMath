@@ -39,7 +39,7 @@ For $n$ observations, define the mean as
 | Start from scratch | Place the cursor and click **插入公式**. Pick a template and use Tab to fill each slot. |
 | Keep a separate copy | In the app choose **从文件转换 LaTeX → MathType**. A sibling file ends in _MathType7.docx. |
 
-Inline delimiters are $…$ and \(…\). Display delimiters are $$…$$ and \[…\]. **Mixed selections swap both directions.** Existing objects become LaTeX even when you select an entire document. Test on a copy first.
+Inline delimiters are `$…$` and `\(…\)`. Display delimiters are `$$…$$` and `\[…\]`. **Mixed selections swap both directions.** Existing objects become LaTeX even when you select an entire document. Test on a copy first.
 
 ![LinkMath editor with visual expression and LaTeX](assets/screenshots/editor.png)
 

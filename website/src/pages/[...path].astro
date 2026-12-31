@@ -40,7 +40,8 @@ const title=({guide:t('使用指南','Guide'),sponsor:t('支持开发','Support'
     <a href={base+s.image} title={t('打开原图','Open full size')}><img src={base+s.image} width="300" height="450" alt={(en?s.en:s.zh)+t('个人收款码，点击放大',' payment code. Click to enlarge')}/></a>
     <a class="arrow" href={base+s.image} download>{t('保存收款码','Save QR image')}<Icon name="download" size={15}/></a>
   </section>)}</div>
-  <p>{t('用微信或支付宝扫码，核对收款人后自行填写金额。点击图片可放大。','Scan in WeChat Pay or Alipay, verify the recipient and choose your amount in the app. Click to enlarge.')}</p>
+  <p>{t('点击图片可放大。请用微信或支付宝扫码，核对收款人后自行填写金额。','Scan in WeChat Pay or Alipay, verify the recipient and choose your amount in the app. Click to enlarge.')}</p>
+  <p class="caption">{t('金额随心，可参考 ¥6、¥18、¥36、¥68 或 ¥128。','Choose any amount. Suggested contributions in CNY include ¥6, ¥18, ¥36, ¥68 and ¥128.')}</p>
   <p class="caption">{t('仅限自愿支持。全部核心功能免费开放，本站不处理或记录付款。','Entirely optional. All core features are free. This site does not process or record payments.')}</p>
 </article>}
 {page==='changelog'&&<article class="wrap narrow">
