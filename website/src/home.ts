@@ -64,6 +64,7 @@ function init(){
     mf=document.createElement('math-field');
     mf.setAttribute('aria-label',t('可视化数学公式','Visual equation'));
     target.replaceChildren(mf);
+    mf.addEventListener('compositionstart',()=>mf._mathfield?.flushInlineShortcutBuffer?.(),true);
     mf.mathVirtualKeyboardPolicy='manual';mf.menuItems=[];
     mf.addEventListener('input',()=>{src.value=mf.value;note.textContent=initial});
     sync();

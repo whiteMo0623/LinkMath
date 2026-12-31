@@ -166,7 +166,7 @@ summary{cursor:pointer;font-size:17px;font-weight:550;line-height:1.5}
  .typeset{font-size:2.8cqw}.stage{border-radius:24px}
  .chapters button{padding:10px 0}.chapters strong{font-size:16px}
 }
-@media(max-width:840px){
+@media(max-width:930px){
  .bar{height:59px}.tools{margin-left:auto;gap:13px}
  .brand{font-size:20px}.bar nav{display:none}#hamburger{display:grid;place-items:center;height:42px;width:29px}
  .open nav{background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:0;position:absolute;left:0;right:0;top:100%;padding:10px 4% 24px;box-shadow:0 20px 30px #0001}

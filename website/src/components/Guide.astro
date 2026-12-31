@@ -1,5 +1,5 @@
 ---
-import {base,pathFor,repo} from '../config/site';
+import {base,pathFor,repo,release} from '../config/site';
 const {en}=Astro.props;
 const t=(a:string,b:string)=>en?b:a;
 const example=t('给定输入矩阵 ','Given ')+'$X \\in \\mathbb{R}^{N \\times D}$'+t('，计算',' we compute')+'\n\\[Q=XW_Q,\\quad K=XW_K,\\quad V=XW_V\\]\n'+t('注意力权重为','Attention weights are')+'\n$$P=\\mathrm{softmax}\\left(\\frac{QK^{\\mathrm T}}{\\sqrt{d_k}}\\right)$$';
@@ -7,7 +7,7 @@ const example=t('给定输入矩阵 ','Given ')+'$X \\in \\mathbb{R}^{N \\times 
 <div class="guide wrap block">
 <aside>{[['setup',t('安装与升级','Install & update')],['batch',t('选区互转','Convert a selection')],['edit',t('编辑与插入','Edit & insert')],['issues',t('排查与卸载','Help & removal')]].map(([hash,label],i)=><a href={'#'+hash}><small>0{i+1}</small>{label}</a>)}</aside>
 <article>
-<span class="label">LinkMath　/　{t('指南','Guide')}</span>
+<span class="label">LinkMath {release.tag}　/　{t('指南','Guide')}</span>
 <h1>{t('开始使用。','Get started.')}</h1>
 <h2 id="setup">{t('安装与升级','Install & update')}</h2>
 <p>{t('需要搭载 Apple 芯片的 Mac、macOS 13 或更高版本，以及支持 JS 加载项的桌面版 WPS 文字。先启动一次 WPS。','Use an Apple Silicon Mac with macOS 13+ and desktop WPS Writer with JS add-ins. Open WPS once first.')}</p>
@@ -28,6 +28,8 @@ const example=t('给定输入矩阵 ','Given ')+'$X \\in \\mathbb{R}^{N \\times 
 <p>{t('在正文或表格中放置光标，点「插入公式」。选中表达式再点根式，可把它放进根号。未选中时会插入空模板。双击支持的 MathType 公式可以原位编辑。','Set the cursor in text or a table and click 插入公式. A radical wraps selected content or inserts an empty template. Double-click a supported MathType object to edit it in place.')}</p>
 <img class="shot" src={base+'runtime/editor.png'} width="1840" height="1320" loading="lazy" alt={t('公式编辑窗口','Equation editor')}/>
 <p>{t('在源码框输入公式时省略外层定界符。可切换行内或独立样式，选择 6–72 pt 字号。','Omit outer delimiters in the source pane. Choose inline or display style and a size from 6 to 72 pt.')}</p>
+<p>{t('例如，点平方根模板，输入 x，再点上标并输入 2。源码区会显示对应的根式。按 ⌘ + 回车即可保存。','Try the square root template, type x, select superscript and enter 2. Check the source below, then save with ⌘ Return.')}</p>
+<p>{t('从 v2.0.1 起，新插入或修改过的公式会在 DOCX 中保留字号，支持 0.5 pt 步长。旧公式缺少字号记录时，程序会尝试按预览尺寸恢复。若无法唯一匹配，请在保存前核对字号。','Starting in v2.0.1, new and edited equations store their size in the DOCX in 0.5 pt steps. For older objects, LinkMath tries to infer the size from the preview. Check the size before saving if the match is ambiguous.')}</p>
 <dl>{[['Tab',t('下一空位','Next slot')],['⌘ + '+t('回车','Return'),t('插入或保存','Insert or save')],['Esc',t('取消本次修改','Cancel edits')]].map(([k,s])=><div><dt><kbd>{k}</kbd></dt><dd>{s}</dd></div>)}</dl>
 <h2 id="issues">{t('常见问题','Troubleshooting')}</h2>
 {[

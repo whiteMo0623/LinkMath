@@ -50,6 +50,7 @@ const title=({guide:t('使用指南','Guide'),sponsor:tipLabel(en),download:t('�
 {page==='changelog'&&<article class="wrap narrow">
   <span class="label">LinkMath</span><h1>{title}</h1>
   {[
+    ['2.0.1','2026-12-31',t('保留公式字号，修正键盘输入','Keep equation sizes and fix keyboard input'),t('修复在根式空位输入 x 时偶发的乘号误识别。公式字号随文档保存，重新打开仍可编辑。修复在可视化区按 ⌘ + 回车时意外增加矩阵行的问题。','Typing x in a radical no longer accidentally creates a multiplication sign. New or edited equations store their font size in the document. Saving with ⌘ Return no longer adds a matrix row.')],
     ['2.0.0','2026-12-31',t('双击公式，原位编辑','Edit equations in place'),t('正式更名为 LinkMath。新增双击编辑、从光标处插入、可视化与 LaTeX 源码同步。合并批量转换命令，优化模板加载，修正符号还原与文字基线。此版仅发布 Apple Silicon 安装包。','Now called LinkMath. Insert at the cursor, edit visually or in LaTeX and switch formats with one command. Faster templates and improved symbol and baseline handling. Apple Silicon only.')],
     ['1.2.1','2026-12-10',t('花体字母修复','Calligraphic capitals'),t('修复花体大写字母在批量转换和反向解析时的兼容性。','Preserve calligraphic capitals through batch conversion and decoding.')],
     ['1.2.0','2026-11-17',t('选区双向转换','Two-way conversion'),t('支持在 WPS 中转换行内和独立公式，也可以选择多个文档生成副本。','Convert inline and display equations in WPS or create separate copies of multiple documents.')]

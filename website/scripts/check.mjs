@@ -21,6 +21,12 @@ for (const file of files) {
     assert.equal(alts[2][2],alts[0][2],file);
   }
   if(file.includes('download/'))assert.ok(html.includes(release.file)&&html.includes(release.sha),file);
+  assert.ok(html.includes(file.startsWith('en/')?'Tip the developer':'打赏开发者'),file);
+  assert.ok(!html.includes('支持开发'),file);
+  if(file.includes('sponsor/')) {
+    assert.ok(html.includes('support/wechat.png') && html.includes('support/alipay.jpg'),file);
+  }
+  if(file.includes('changelog/'))assert.ok(html.includes('/releases/tag/'+release.tag),file);
   if(!file.includes('sponsor/'))assert.ok(!html.includes('support/wechat.png'),file);
   for(const [,link] of html.matchAll(/\s(?:src|href|poster)="([^"]+)"/g)){
     if(!link.startsWith('/'))continue;
