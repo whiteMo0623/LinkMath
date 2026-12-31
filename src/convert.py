@@ -219,19 +219,22 @@ class Renderer:
         self.process.stdout.close()
         self.process.wait(timeout=5)
 
+    def request(self, **options):
+        self.process.stdin.write(json.dumps(options) + '\n')
+        message = self.process.stdout.readline()
+        if not message:
+            raise RuntimeError('公式渲染程序退出')
+        rendered = json.loads(message)
+        if 'error' in rendered:
+            raise UnsupportedFormula(rendered['error'])
+        return rendered
+
     def convert(self, match: Match, size: float):
         if len(match.latex) > 6000:
             raise UnsupportedFormula('公式源码过长')
         key = (match.latex, match.display, size)
         if key not in self.cache:
-            request = json.dumps(dict(latex=match.latex, display=match.display, size=size))
-            self.process.stdin.write(request + '\n')
-            message = self.process.stdout.readline()
-            if not message:
-                raise RuntimeError('公式渲染程序退出')
-            rendered = json.loads(message)
-            if 'error' in rendered:
-                raise UnsupportedFormula(rendered['error'])
+            rendered = self.request(latex=match.latex, display=match.display, size=size)
             ole = compound_object(rendered['mathml'], match.display)
             preview = base64.b64decode(rendered['png'])
             if len(self.cache) >= 256:
@@ -294,10 +297,14 @@ class Package:
         obj.set(q('w:dxaOrig'), str(width * 4))
         obj.set(q('w:dyaOrig'), str(height * 4))
         obj.find(q('v:shape')).set('style', f'width:{width/5:.1f}pt;height:{height/5:.1f}pt')
+        # The size of the preview alone doesn't survive a WPS Font.Size query.
+        # Keep the half-point value on the object run, not the whole paragraph.
+        props = etree.Element(RPR)
         if not match.display and depth > 0.25:
-            props = etree.Element(RPR)
             etree.SubElement(props, q('w:position'), {q('w:val'): str(-round(2 * depth))})
-            replacement.insert(0, props)
+        for tag in ('w:sz', 'w:szCs'):
+            etree.SubElement(props, q(tag), {q('w:val'): str(round(2 * size))})
+        replacement.insert(0, props)
         self.relationship(IMAGE_REL, image, img_rel)
         self.relationship(OLE_REL, data, ole_rel)
         self.added[f'word/{image}'] = preview

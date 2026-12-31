@@ -108,3 +108,22 @@ class PackagedConversionTests(unittest.TestCase):
             self.assertIn('保留文字 ', root.xpath('.//w:r[w:rPr/w:b]/w:t/text()', namespaces=NS))
             self.assertEqual(root.xpath('.//o:OLEObject/@ProgID', namespaces=NS),
                              ['Equation.DSMT4', 'Equation.DSMT4'])
+
+    def test_explicit_object_size_and_legacy_matrix(self):
+        matrix = r'\begin{bmatrix}1&2\\3&4\end{bmatrix}'
+        with Bridge(0) as server:
+            for pt, display in [(6, False), (13.5, False), (16, True), (72, True)]:
+                with self.subTest(pt=pt):
+                    xml = server.render([dict(latex=matrix, display=display, size=pt)])[0]['xml']
+                    doc = etree.fromstring(xml.encode())
+                    run = doc.find('.//' + q('w:object')).getparent()
+                    for tag in ['w:sz', 'w:szCs']:
+                        size = run.find(q('w:rPr') + '/' + q(tag))
+                        self.assertEqual(size.get(q('w:val')), str(int(pt * 2)))
+            # A v2.0.0 matrix on a 13pt paragraph had a 49 x 38.4pt preview.
+            equation = dict(latex=r'\left[\begin{matrix}1 & 2 \\ 3 & 4\end{matrix}\right]', display=True)
+            for box in [None, {}, dict(width=49, height=20), dict(width='49', height=38.4)]:
+                server.recover_size(equation, box)
+                self.assertNotIn('size', equation)
+            server.recover_size(equation, dict(width=49, height=38.4))
+            self.assertEqual(equation['size'], 16)

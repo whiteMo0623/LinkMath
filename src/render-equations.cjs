@@ -32,7 +32,7 @@ function createEngine() {
 }
 const visitor = new SerializedMmlVisitor();
 
-function render({latex, display, size}, workspace) {
+function render({latex, display, size, legacyBox}, workspace) {
   const {input, document} = createEngine();
   const tree = document.convert(latex, {display, end: STATE.CONVERT});
   tree.walkTree(node => {
@@ -51,10 +51,24 @@ function render({latex, display, size}, workspace) {
     throw new Error('公式没有可显示的内容');
   }
   // MathJax viewBox uses 1000 units per em. Keep the same scale in both axes.
-  const scale = Math.min(size / 1000, 420 / width);
   const pixelsPerPoint = 5;
-  const widthPx = Math.max(1, Math.ceil(width * scale * pixelsPerPoint));
-  const heightPx = Math.max(1, Math.ceil(height * scale * pixelsPerPoint));
+  const pixels = (units, scale) => Math.max(1, Math.ceil(units * scale * pixelsPerPoint));
+  if (legacyBox) {
+    // Match both saved dimensions on the editor's 0.5 pt grid. Ignore
+    // ambiguous, resized or width-capped previews. No PNG generation needed.
+    const matches = [];
+    for (let half = 12; half <= 144; ++half) {
+      const scale = half / 2000;
+      if (width * scale >= 420) break;
+      if (Math.abs(pixels(width, scale) / pixelsPerPoint - legacyBox.width) < 0.06 &&
+          Math.abs(pixels(height, scale) / pixelsPerPoint - legacyBox.height) < 0.06)
+        matches.push(half / 2);
+    }
+    return {size: matches.length === 1 ? matches[0] : null};
+  }
+  const scale = Math.min(size / 1000, 420 / width);
+  const widthPx = pixels(width, scale);
+  const heightPx = pixels(height, scale);
   if (heightPx > 3500) throw new Error('公式预览过高');
   adaptor.setAttribute(svg, 'width', String(widthPx));
   adaptor.setAttribute(svg, 'height', String(heightPx));

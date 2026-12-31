@@ -10,7 +10,7 @@ import secrets
 import sys
 from threading import BoundedSemaphore, Lock, Timer
 
-from convert import Renderer
+from convert import Renderer, UnsupportedFormula
 
 from fragments import render_batch, scan_segments
 from mtef_latex import decode_batch
@@ -61,6 +61,28 @@ class Bridge(ThreadingHTTPServer):
                 worker.__exit__(None, None, None)
 
     def render(self, items):
+        return self.with_renderer(lambda worker: render_batch(items, worker))
+
+    def recover_size(self, result, box):
+        if not isinstance(box, dict) or not result.get('latex') or len(result['latex']) > 6000:
+            return
+        if not all(type(box.get(k)) in (float, int) and 0 < box[k] <= limit
+                   for k, limit in [('width', 420), ('height', 700)]):
+            return
+        if not RENDER_SLOT.acquire(blocking=False):
+            return
+        try:
+            metrics = self.with_renderer(lambda worker: worker.request(
+                latex=result['latex'], display=result['display'], legacyBox=box))
+            if metrics.get('size') is not None:
+                result['size'] = metrics['size']
+        except (UnsupportedFormula, OSError, RuntimeError, ValueError):
+            # Legacy sizing is optional and must not block editing.
+            pass
+        finally:
+            RENDER_SLOT.release()
+
+    def with_renderer(self, action):
         with self.worker_lock:
             if self.idle:
                 self.idle.cancel()
@@ -69,7 +91,7 @@ class Bridge(ThreadingHTTPServer):
                     if self.renderer:
                         self.renderer.__exit__(None, None, None)
                     self.renderer = Renderer().__enter__()
-                return render_batch(items, self.renderer)
+                return action(self.renderer)
             finally:
                 # Reuse the engine, never retain a previous document's formula cache.
                 if self.renderer:
@@ -159,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(objects, list) or not objects or not all(isinstance(item, str) for item in objects):
                     raise ValueError('MathType 对象请求格式有误。')
                 result = {'results': decode_batch(objects)}
+                if len(objects) == 1 and payload.get('legacyBox'):
+                    self.server.recover_size(result['results'][0], payload['legacyBox'])
             else:
                 items = payload.get('items')
                 if not isinstance(items, list) or not items:

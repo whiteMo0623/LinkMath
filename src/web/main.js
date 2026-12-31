@@ -199,7 +199,30 @@ function mathTypeShape(shape) {
   return shape.Type === EMBEDDED_OLE && MATHTYPE_CLASS.test(shape.OLEFormat.ProgID);
 }
 
-function equationPayload(range) {
+const WORD_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const VML_NS = 'urn:schemas-microsoft-com:vml';
+
+// Read just the object run, never the paragraph defaults. Older LinkMath
+// documents have a sized preview but no explicit font size on this run.
+function readEquationSize(ole, edit) {
+  const object = ole.parentElement;
+  const run = object?.parentElement;
+  if (!run || run.namespaceURI !== WORD_NS || run.localName !== 'r') return;
+  const props = Array.from(run.children).find(el => el.namespaceURI === WORD_NS && el.localName === 'rPr');
+  const size = props && Array.from(props.children).find(el => el.namespaceURI === WORD_NS && el.localName === 'sz');
+  const halfPoints = Number(size?.getAttributeNS(WORD_NS, 'val'));
+  if (Number.isInteger(halfPoints) && halfPoints >= 12 && halfPoints <= 144) {
+    edit.size = halfPoints / 2;
+    return;
+  }
+  const style = object.getElementsByTagNameNS(VML_NS, 'shape')[0]?.getAttribute('style') || '';
+  const width = Number(/(?:^|;)\s*width:\s*([\d.]+)pt/i.exec(style)?.[1]);
+  const height = Number(/(?:^|;)\s*height:\s*([\d.]+)pt/i.exec(style)?.[1]);
+  if (width > 0 && width < 420 && height > 0 && height <= 700)
+    edit.legacyBox = {width,height};
+}
+
+function equationPayload(range, edit) {
   const xml = new DOMParser().parseFromString(range.WordOpenXML, 'application/xml');
   if (xml.documentElement.namespaceURI !== FLAT_NS || xml.documentElement.localName !== 'package') {
     throw new Error('WPS 未提供该对象的 Open XML 数据。');
@@ -214,6 +237,7 @@ function equationPayload(range) {
       || !MATHTYPE_CLASS.test(objects[0].getAttribute('ProgID'))) {
     throw new Error('选中的单个 MathType 对象无法从文档片段定位。');
   }
+  if (edit) readEquationSize(objects[0], edit);
   const id = objects[0].getAttributeNS(DOCUMENT_REL_NS, 'id');
   const relPart = parts.get('/word/_rels/document.xml.rels');
   const relationship = relPart && Array.from(relPart.getElementsByTagNameNS(PACKAGE_REL_NS, 'Relationship'))
@@ -231,7 +255,7 @@ function equationPayload(range) {
   return payload;
 }
 
-function selectionObjects({ doc, start, end }) {
+function selectionObjects({ doc, start, end }, readSize = false) {
   const shapes = doc.Range(start, end).InlineShapes;
   const edits = [];
   const warnings = [];
@@ -249,7 +273,9 @@ function selectionObjects({ doc, start, end }) {
     }
     try {
       rangeBookmarks(range);
-      edits.push({ start: range.Start, end: range.End, payload: equationPayload(range) });
+      const edit = { start: range.Start, end: range.End };
+      edit.payload = equationPayload(range, readSize ? edit : null);
+      edits.push(edit);
     } catch (error) {
       warnings.push(String(error.message || error));
     }

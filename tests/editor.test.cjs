@@ -46,3 +46,51 @@ test('mixed conversions use the original coordinates, right to left',async()=>{
   await ctx.toggleSelection({});
   assert.deepEqual(writes,[[11,'b'],[6,'y'],[0,'a']]);
 });
+
+test('read the object run half-points or request legacy preview sizing', () => {
+  const ctx=vm.createContext({});
+  vm.runInContext(read('main.js'),ctx);
+  const word='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const sz={namespaceURI:word,localName:'sz',getAttributeNS:()=> '33'};
+  const props={namespaceURI:word,localName:'rPr',children:[sz]};
+  const run={namespaceURI:word,localName:'r',children:[props]};
+  const shape={getAttribute:()=> 'height:38.4pt;width:49pt;'};
+  const ole={parentElement:{parentElement:run,getElementsByTagNameNS:()=>[shape]}};
+  const edit={};
+  ctx.readEquationSize(ole,edit);
+  assert.deepEqual(edit,{size:16.5});
+  run.children=[];
+  const old={};
+  ctx.readEquationSize(ole,old);
+  assert.deepEqual({...old.legacyBox},{width:49,height:38.4});
+});
+
+test('IME commit cannot reuse the initial x and save cannot trigger addRowAfter', () => {
+  const document = new EventTarget(), field = new EventTarget();
+  const keys = ['x'];
+  field._mathfield = {flushInlineShortcutBuffer(){ keys.length = 0; }};
+  const stub = Object.assign(new EventTarget(), {append(){}});
+  document.getElementById = id => id === 'field' ? field : stub;
+  document.querySelector = () => stub;
+  document.createElement = () => ({setAttribute(){}});
+  const ctx = vm.createContext({document, window: new EventTarget(), groups:{}, setInterval(){}});
+  // Install real editor event handlers, leaving the WPS host connection out.
+  vm.runInContext(read('editor.js').replace('loadEquation().catch', 'Promise.resolve().catch'), ctx);
+  field.dispatchEvent(new Event('compositionstart'));
+  keys.push('x');
+  assert.equal(keys.join(''), 'x');
+  let saved=0;
+  ctx.saveEquation=()=>saved++;
+  const chord = (args) => {
+    const e = new Event('keydown',{cancelable:true});
+    Object.assign(e,{key:'Enter'},args);
+    document.dispatchEvent(e);
+    return [e.defaultPrevented, e.cancelBubble];
+  };
+  assert.deepEqual(chord({metaKey:true}),[true,true]);
+  assert.deepEqual(chord({ctrlKey:true}),[true,true]);
+  assert.deepEqual(chord({metaKey:true,isComposing:true}),[false,false]);
+  assert.deepEqual(chord({altKey:true}),[false,false]);
+  assert.deepEqual(chord({}),[false,false]);
+  assert.equal(saved,2);
+});

@@ -78,20 +78,20 @@ async function loadEquation() {
     el('reset').textContent = '清空';
     source.placeholder = '输入 LaTeX，例如 \\frac{a}{b}';
   } else {
-    const { edits, warnings } = selectionObjects(snap);
+    const { edits, warnings } = selectionObjects(snap, true);
     if (edits.length !== 1 || warnings.length || edits[0].start !== Number(location.hash.slice(1))) {
       throw new Error(warnings[0] || '请重新选中一个 MathType 公式。');
     }
     edit = edits[0];
     const { token } = await sessionPromise;
-    const { results } = await requestJSON('/api/decode', {objects:[edit.payload]}, token);
+    const { results } = await requestJSON('/api/decode', {objects:[edit.payload], legacyBox:edit.legacyBox}, token);
     original = results[0];
     if (!original.latex) throw new Error(original.error || '无法读取此公式。');
   }
   const { token } = await sessionPromise;
   await ready;
   assertSameSelection(app, snap);
-  const pt = snap.doc.Range(edit.start, edit.end).Font.Size;
+  const pt = edit.size ?? original.size ?? snap.doc.Range(edit.start, edit.end).Font.Size;
   state = { app, snap, edit, token, original, size: pt >= 6 && pt <= 72 ? pt : 11 };
   lock(false);
   resetFormula();
@@ -131,6 +131,13 @@ async function saveEquation() {
     message(String(error.message || error), true);
   }
 }
+// WPS can send the placeholder's initial keydown and then commit that
+// same key through the IME. MathLive replays the commit as a keystroke.
+// Reset only pending shortcuts, before the replay, so a single x isn't xx.
+field.addEventListener('compositionstart', () => {
+  field._mathfield?.flushInlineShortcutBuffer?.();
+}, true);
+
 let visualFrame = 0;
 function queueVisual() {
   if (!visualFrame) visualFrame = requestAnimationFrame(() => {
@@ -155,8 +162,15 @@ el('cancel').onclick = () => window.close();
 save.onclick = saveEquation;
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !e.defaultPrevented) window.close();
-  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); saveEquation(); }
 });
+// MathLive also binds Cmd/Ctrl + Enter to addRowAfter. Intercept save
+// before the math-field mutates the expression or expands a matrix.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.isComposing) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (!e.repeat) saveEquation();
+}, true);
 document.addEventListener('DOMContentLoaded', () => {
   lock(true);
   MathfieldElement.fontsDirectory = '/fonts';
